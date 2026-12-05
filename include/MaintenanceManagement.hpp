@@ -1,0 +1,10 @@
+void CreateCleaningRequest();
+void UpdateCleaningStatus();
+void DisplayRoomsRequiringCleaning();
+void ViewCleaningHistory();
+void CreateMaintenanceRequest();
+void UpdateMaintenanceProgress();
+void ViewMaintenanceRequestDetails();
+void DisplayRoomsUnderMaintenance();
+void ViewMaintenanceHistory();
+void CancelMaintenanceRequest();

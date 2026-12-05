@@ -1,0 +1,10 @@
+void AddService();
+void UpdateService();
+void DeactivateService();
+void SearchService();
+void DisplayServiceList();
+void ViewServiceDetails();
+void RecordServiceUsage();
+void UpdateServiceUsage();
+void CancelServiceUsage();
+void ViewServiceUsageHistory();

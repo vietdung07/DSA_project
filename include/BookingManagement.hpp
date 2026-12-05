@@ -1,0 +1,10 @@
+void CreateBooking();
+void UpdateBooking();
+void ConfirmBooking();
+void CancelBooking();
+void SearchBooking();
+void DisplayBookingList();
+void ViewBookingDetails();
+void CheckRoomAvailability();
+void RecordDeposit();
+void RecordNoShow();

@@ -1,0 +1,9 @@
+void AddRoom();
+void UpdateRoom();
+void DeactivateRoom();
+void SearchRoom();
+void DisplayRoomList();
+void ViewRoomDetails();
+void CheckRoomStatus();
+void ViewRoomUsageHistory();
+void UpdateRoomOperationStatus();

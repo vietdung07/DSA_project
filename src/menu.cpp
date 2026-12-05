@@ -1,7 +1,6 @@
 
 #include <iostream>
 #include <limits>
-#include <cstdlib>
 #include <vector>
 #include "ui/menu.hpp"
 #include "CustomerManagement.hpp"
@@ -189,39 +188,39 @@ void CustomerManagementMenu()
         switch (choice)
         {
         case 1:
-            // AddCustomer();
+            AddCustomer();
             break;
 
         case 2:
-            // UpdateCustomer();
+            UpdateCustomer();
             break;
 
         case 3:
-            // DeactivateCustomer();
+            DeactivateCustomer();
             break;
 
         case 4:
-            // SearchCustomer();
+            SearchCustomer();
             break;
 
         case 5:
-            // DisplayCustomerList();
+            DisplayCustomerList();
             break;
 
         case 6:
-            // ViewCustomerDetails();
+            ViewCustomerDetails();
             break;
 
         case 7:
-            // ViewCustomerTransactionHistory();
+            ViewCustomerTransactionHistory();
             break;
 
         case 8:
-            // ViewCustomerBookingHistory();
+            ViewCustomerBookingHistory();
             break;
 
         case 9:
-            // ViewCustomerStayHistory();
+            ViewCustomerStayHistory();
             break;
 
         case 0:
@@ -263,39 +262,39 @@ void RoomManagementMenu()
         switch (choice)
         {
         case 1:
-            // AddRoom();
+            AddRoom();
             break;
 
         case 2:
-            // UpdateRoom();
+            UpdateRoom();
             break;
 
         case 3:
-            // DeactivateRoom();
+            DeactivateRoom();
             break;
 
         case 4:
-            // SearchRoom();
+            SearchRoom();
             break;
 
         case 5:
-            // DisplayRoomList();
+            DisplayRoomList();
             break;
 
         case 6:
-            // ViewRoomDetails();
+            ViewRoomDetails();
             break;
 
         case 7:
-            // CheckRoomStatus();
+            CheckRoomStatus();
             break;
 
         case 8:
-            // ViewRoomUsageHistory();
+            ViewRoomUsageHistory();
             break;
 
         case 9:
-            // UpdateRoomOperationStatus();
+            UpdateRoomOperationStatus();
             break;
 
         case 10:
@@ -341,43 +340,43 @@ void BookingManagementMenu()
         switch (choice)
         {
         case 1:
-            // CreateBooking();
+            CreateBooking();
             break;
 
         case 2:
-            // UpdateBooking();
+            UpdateBooking();
             break;
 
         case 3:
-            // ConfirmBooking();
+            ConfirmBooking();
             break;
 
         case 4:
-            // CancelBooking();
+            CancelBooking();
             break;
 
         case 5:
-            // SearchBooking();
+            SearchBooking();
             break;
 
         case 6:
-            // DisplayBookingList();
+            DisplayBookingList();
             break;
 
         case 7:
-            // ViewBookingDetails();
+            ViewBookingDetails();
             break;
 
         case 8:
-            // CheckRoomAvailability();
+            CheckRoomAvailability();
             break;
 
         case 9:
-            // RecordDeposit();
+            RecordDeposit();
             break;
 
         case 10:
-            // RecordNoShow();
+            RecordNoShow();
             break;
 
         case 0:
@@ -419,43 +418,43 @@ void StayManagementMenu()
         switch (choice)
         {
         case 1:
-            // CheckIn();
+            CheckIn();
             break;
 
         case 2:
-            // CheckOut();
+            CheckOut();
             break;
 
         case 3:
-            // ExtendStay();
+            ExtendStay();
             break;
 
         case 4:
-            // TransferRoom();
+            TransferRoom();
             break;
 
         case 5:
-            // AddGuestToStay();
+            AddGuestToStay();
             break;
 
         case 6:
-            // UpdateStayGuest();
+            UpdateStayGuest();
             break;
 
         case 7:
-            // ViewStayDetails();
+            ViewStayDetails();
             break;
 
         case 8:
-            // SearchStay();
+            SearchStay();
             break;
 
         case 9:
-            // DisplayCurrentStayList();
+            DisplayCurrentStayList();
             break;
 
         case 10:
-            // ViewStayHistory();
+            ViewStayHistory();
             break;
 
         case 0:
@@ -497,43 +496,43 @@ void ServiceManagementMenu()
         switch (choice)
         {
         case 1:
-            // AddService();
+            AddService();
             break;
 
         case 2:
-            // UpdateService();
+            UpdateService();
             break;
 
         case 3:
-            // DeactivateService();
+            DeactivateService();
             break;
 
         case 4:
-            // SearchService();
+            SearchService();
             break;
 
         case 5:
-            // DisplayServiceList();
+            DisplayServiceList();
             break;
 
         case 6:
-            // ViewServiceDetails();
+            ViewServiceDetails();
             break;
 
         case 7:
-            // RecordServiceUsage();
+            RecordServiceUsage();
             break;
 
         case 8:
-            // UpdateServiceUsage();
+            UpdateServiceUsage();
             break;
 
         case 9:
-            // CancelServiceUsage();
+            CancelServiceUsage();
             break;
 
         case 10:
-            // ViewServiceUsageHistory();
+            ViewServiceUsageHistory();
             break;
 
         case 0:
@@ -574,39 +573,39 @@ void InvoiceAndPaymentMenu()
         switch (choice)
         {
         case 1:
-            // CreateInvoice();
+            CreateInvoice();
             break;
 
         case 2:
-            // ViewInvoiceDetails();
+            ViewInvoiceDetails();
             break;
 
         case 3:
-            // SearchInvoice();
+            SearchInvoice();
             break;
 
         case 4:
-            // DisplayInvoiceList();
+            DisplayInvoiceList();
             break;
 
         case 5:
-            // UpdateInvoice();
+            UpdateInvoice();
             break;
 
         case 6:
-            // RecordPayment();
+            RecordPayment();
             break;
 
         case 7:
-            // ViewPaymentHistory();
+            ViewPaymentHistory();
             break;
 
         case 8:
-            // RefundPayment();
+            RefundPayment();
             break;
 
         case 9:
-            // ViewPaymentTransactionDetails();
+            ViewPaymentTransactionDetails();
             break;
 
         case 0:
@@ -648,43 +647,43 @@ void MaintenanceManagementMenu()
         switch (choice)
         {
         case 1:
-            // CreateCleaningRequest();
+            CreateCleaningRequest();
             break;
 
         case 2:
-            // UpdateCleaningStatus();
+            UpdateCleaningStatus();
             break;
 
         case 3:
-            // DisplayRoomsRequiringCleaning();
+            DisplayRoomsRequiringCleaning();
             break;
 
         case 4:
-            // ViewCleaningHistory();
+            ViewCleaningHistory();
             break;
 
         case 5:
-            // CreateMaintenanceRequest();
+            CreateMaintenanceRequest();
             break;
 
         case 6:
-            // UpdateMaintenanceProgress();
+            UpdateMaintenanceProgress();
             break;
 
         case 7:
-            // ViewMaintenanceRequestDetails();
+            ViewMaintenanceRequestDetails();
             break;
 
         case 8:
-            // DisplayRoomsUnderMaintenance();
+            DisplayRoomsUnderMaintenance();
             break;
 
         case 9:
-            // ViewMaintenanceHistory();
+            ViewMaintenanceHistory();
             break;
 
         case 10:
-            // CancelMaintenanceRequest();
+            CancelMaintenanceRequest();
             break;
 
         case 0:
@@ -724,35 +723,35 @@ void StatisticsAndReportsMenu()
         switch (choice)
         {
         case 1:
-            // GenerateRevenueStatistics();
+            GenerateRevenueStatistics();
             break;
 
         case 2:
-            // GenerateRoomOccupancyStatistics();
+            GenerateRoomOccupancyStatistics();
             break;
 
         case 3:
-            // GenerateBookingStatistics();
+            GenerateBookingStatistics();
             break;
 
         case 4:
-            // GenerateStayStatistics();
+            GenerateStayStatistics();
             break;
 
         case 5:
-            // GenerateServiceStatistics();
+            GenerateServiceStatistics();
             break;
 
         case 6:
-            // GenerateBookingCancellationStatistics();
+            GenerateBookingCancellationStatistics();
             break;
 
         case 7:
-            // GenerateRoomUsageStatistics();
+            GenerateRoomUsageStatistics();
             break;
 
         case 8:
-            // GenerateHotelOperationReport();
+            GenerateHotelOperationReport();
             break;
 
         case 0:
@@ -792,35 +791,35 @@ void RoomTypeManagementMenu()
         switch (choice)
         {
         case 1:
-            // AddRoomType();
+            AddRoomType();
             break;
 
         case 2:
-            // UpdateRoomType();
+            UpdateRoomType();
             break;
 
         case 3:
-            // DeactivateRoomType();
+            DeactivateRoomType();
             break;
 
         case 4:
-            // SearchRoomType();
+            SearchRoomType();
             break;
 
         case 5:
-            // DisplayRoomTypeList();
+            DisplayRoomTypeList();
             break;
 
         case 6:
-            // ViewRoomTypeDetails();
+            ViewRoomTypeDetails();
             break;
 
         case 7:
-            // DisplayRoomsByRoomType();
+            DisplayRoomsByRoomType();
             break;
 
         case 8:
-            // ViewRoomTypePriceList();
+            ViewRoomTypePriceList();
             break;
 
         case 0:
@@ -857,23 +856,23 @@ void VIPBookingQueueMenu()
         switch (choice)
         {
         case 1:
-            // EnqueueVIPBookingRequest();
+            EnqueueVIPBookingRequest();
             break;
 
         case 2:
-            // DisplayVIPBookingQueue();
+            DisplayVIPBookingQueue();
             break;
 
         case 3:
-            // ProcessHighestPriorityRequest();
+            ProcessHighestPriorityRequest();
             break;
 
         case 4:
-            // CancelVIPBookingRequest();
+            CancelVIPBookingRequest();
             break;
 
         case 5:
-            // ViewNextVIPBookingRequest();
+            ViewNextVIPBookingRequest();
             break;
 
         case 0:
@@ -907,11 +906,11 @@ void UndoOperationMenu()
         switch (choice)
         {
         case 1:
-            // DisplayOperationHistory();
+            DisplayOperationHistory();
             break;
 
         case 2:
-            // UndoLastOperation();
+            UndoLastOperation();
             break;
 
         case 0:
