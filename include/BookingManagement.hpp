@@ -1,3 +1,4 @@
+#pragma once
 void CreateBooking();
 void UpdateBooking();
 void ConfirmBooking();

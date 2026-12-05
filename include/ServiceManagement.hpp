@@ -1,3 +1,4 @@
+#pragma once
 void AddService();
 void UpdateService();
 void DeactivateService();

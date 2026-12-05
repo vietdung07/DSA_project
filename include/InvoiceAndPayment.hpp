@@ -1,3 +1,4 @@
+#pragma once
 void CreateInvoice();
 void ViewInvoiceDetails();
 void SearchInvoice();

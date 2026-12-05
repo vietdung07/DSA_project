@@ -1,3 +1,4 @@
+#pragma once
 void AddCustomer();
 void UpdateCustomer();
 void DeactivateCustomer();

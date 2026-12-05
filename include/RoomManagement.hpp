@@ -1,3 +1,4 @@
+#pragma once
 void AddRoom();
 void UpdateRoom();
 void DeactivateRoom();

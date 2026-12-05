@@ -1,3 +1,4 @@
+#pragma once
 void CreateCleaningRequest();
 void UpdateCleaningStatus();
 void DisplayRoomsRequiringCleaning();

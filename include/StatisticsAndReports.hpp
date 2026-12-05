@@ -1,3 +1,4 @@
+#pragma once
 void GenerateRevenueStatistics();
 void GenerateRoomOccupancyStatistics();
 void GenerateBookingStatistics();
