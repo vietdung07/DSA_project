@@ -1,3 +1,4 @@
+#include "function/InvoiceAndPayment.hpp"
 void CreateInvoice(){
 // - B1: Nhập mã lưu trú hoặc mã hóa đơn liên quan.
 // - B2: Kiểm tra thông tin lưu trú.

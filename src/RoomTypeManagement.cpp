@@ -1,3 +1,4 @@
+#include "function/RoomTypeManagement.hpp"
 void AddRoomType(){
 // - B1: Nhập tên loại phòng.
 // - B2: Nhập thông tin mô tả.

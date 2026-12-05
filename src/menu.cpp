@@ -3,17 +3,17 @@
 #include <limits>
 #include <vector>
 #include "ui/menu.hpp"
-#include "CustomerManagement.hpp"
-#include "RoomManagement.hpp"
-#include "BookingManagement.hpp"
-#include "StayManagement.hpp"
-#include "ServiceManagement.hpp"
-#include "InvoiceAndPayment.hpp"
-#include "MaintenanceManagement.hpp"
-#include "StatisticsAndReports.hpp"
-#include "RoomTypeManagement.hpp"
-#include "VIPBookingQueue.hpp"
-#include "UndoOperation.hpp"
+#include "function/CustomerManagement.hpp"
+#include "function/RoomManagement.hpp"
+#include "function/BookingManagement.hpp"
+#include "function/StayManagement.hpp"
+// #include "function/ServiceManagement.hpp"
+#include "function/InvoiceAndPayment.hpp"
+#include "function/MaintenanceManagement.hpp"
+#include "function/StatisticsAndReports.hpp"
+#include "function/RoomTypeManagement.hpp"
+#include "function/VIPBookingQueue.hpp"
+// #include "function/UndoOperation.hpp"
 
 using namespace std;
 
@@ -34,13 +34,11 @@ void MainMenu()
         cout << "  2. QUAN LY PHONG\n";
         cout << "  3. QUAN LY DAT PHONG\n";
         cout << "  4. QUAN LY LUU TRU\n";
-        cout << "  5. QUAN LY DICH VU\n";
-        cout << "  6. HOA DON VA THANH TOAN\n";
-        cout << "  7. VE SINH VA BAO TRI\n";
-        cout << "  8. THONG KE VA BAO CAO\n";
-        cout << "  9. QUAN LY LOAI PHONG\n";
-        cout << " 10. HANG DOI DAT PHONG VIP\n";
-        cout << " 11. HOAN TAC\n";
+        // cout << "  5. QUAN LY DICH VU\n";
+        cout << "  5. HOA DON VA THANH TOAN\n";
+        cout << "  6. VE SINH VA BAO TRI\n";
+        // cout << "  7. THONG KE VA BAO CAO\n";
+        cout << "  7. QUAN LY LOAI PHONG\n";
 
         cout << "----------------------------------------------------\n";
         cout << "  0. THOAT CHUONG TRINH\n";
@@ -77,32 +75,24 @@ void MainMenu()
             StayManagementMenu();
             break;
 
-        case 5:
-            ServiceManagementMenu();
-            break;
+        // case 5:
+        //     ServiceManagementMenu();
+        //     break;
 
-        case 6:
+        case 5:
             InvoiceAndPaymentMenu();
             break;
 
-        case 7:
+        case 6:
             MaintenanceManagementMenu();
             break;
 
-        case 8:
-            StatisticsAndReportsMenu();
-            break;
+        // case 7:
+        //     StatisticsAndReportsMenu();
+        //     break;
 
-        case 9:
+        case 7:
             RoomTypeManagementMenu();
-            break;
-
-        case 10:
-            VIPBookingQueueMenu();
-            break;
-
-        case 11:
-            UndoOperationMenu();
             break;
 
         case 0:
@@ -472,79 +462,79 @@ void StayManagementMenu()
 //                  5. QUAN LY DICH VU
 // ============================================================
 
-void ServiceManagementMenu()
-{
-    int choice;
+// void ServiceManagementMenu()
+// {
+//     int choice;
 
-    do
-    {
-        DisplayMenu("QUAN LY DICH VU",
-                    {"1. Them dich vu",
-                     "2. Cap nhat thong tin dich vu",
-                     "3. Ngung kinh doanh dich vu",
-                     "4. Tim kiem dich vu",
-                     "5. Hien thi danh sach dich vu",
-                     "6. Xem chi tiet dich vu",
-                     "7. Ghi nhan su dung dich vu",
-                     "8. Cap nhat phieu su dung dich vu",
-                     "9. Huy ghi nhan su dung dich vu",
-                     "10. Xem lich su su dung dich vu",
-                     "0. Quay lai"});
+//     do
+//     {
+//         DisplayMenu("QUAN LY DICH VU",
+//                     {"1. Them dich vu",
+//                      "2. Cap nhat thong tin dich vu",
+//                      "3. Ngung kinh doanh dich vu",
+//                      "4. Tim kiem dich vu",
+//                      "5. Hien thi danh sach dich vu",
+//                      "6. Xem chi tiet dich vu",
+//                      "7. Ghi nhan su dung dich vu",
+//                      "8. Cap nhat phieu su dung dich vu",
+//                      "9. Huy ghi nhan su dung dich vu",
+//                      "10. Xem lich su su dung dich vu",
+//                      "0. Quay lai"});
 
-        choice = ReadMenuChoice();
+//         choice = ReadMenuChoice();
 
-        switch (choice)
-        {
-        case 1:
-            AddService();
-            break;
+//         switch (choice)
+//         {
+//         case 1:
+//             AddService();
+//             break;
 
-        case 2:
-            UpdateService();
-            break;
+//         case 2:
+//             UpdateService();
+//             break;
 
-        case 3:
-            DeactivateService();
-            break;
+//         case 3:
+//             DeactivateService();
+//             break;
 
-        case 4:
-            SearchService();
-            break;
+//         case 4:
+//             SearchService();
+//             break;
 
-        case 5:
-            DisplayServiceList();
-            break;
+//         case 5:
+//             DisplayServiceList();
+//             break;
 
-        case 6:
-            ViewServiceDetails();
-            break;
+//         case 6:
+//             ViewServiceDetails();
+//             break;
 
-        case 7:
-            RecordServiceUsage();
-            break;
+//         case 7:
+//             RecordServiceUsage();
+//             break;
 
-        case 8:
-            UpdateServiceUsage();
-            break;
+//         case 8:
+//             UpdateServiceUsage();
+//             break;
 
-        case 9:
-            CancelServiceUsage();
-            break;
+//         case 9:
+//             CancelServiceUsage();
+//             break;
 
-        case 10:
-            ViewServiceUsageHistory();
-            break;
+//         case 10:
+//             ViewServiceUsageHistory();
+//             break;
 
-        case 0:
-            return;
+//         case 0:
+//             return;
 
-        default:
-            cout << "\n  Lua chon khong ton tai!";
-            system("pause");
-        }
+//         default:
+//             cout << "\n  Lua chon khong ton tai!";
+//             system("pause");
+//         }
 
-    } while (true);
-}
+//     } while (true);
+// }
 
 // ============================================================
 //                  6. HOA DON VA THANH TOAN
@@ -873,44 +863,6 @@ void VIPBookingQueueMenu()
 
         case 5:
             ViewNextVIPBookingRequest();
-            break;
-
-        case 0:
-            return;
-
-        default:
-            cout << "\n  Lua chon khong ton tai!";
-            system("pause");
-        }
-
-    } while (true);
-}
-
-// ============================================================
-//                  11. HOAN TAC
-// ============================================================
-
-void UndoOperationMenu()
-{
-    int choice;
-
-    do
-    {
-        DisplayMenu("HOAN TAC",
-                    {"1. Hien thi danh sach thao tac da thuc hien",
-                     "2. Yeu cau hoan tac",
-                     "0. Quay lai"});
-
-        choice = ReadMenuChoice();
-
-        switch (choice)
-        {
-        case 1:
-            DisplayOperationHistory();
-            break;
-
-        case 2:
-            UndoLastOperation();
             break;
 
         case 0:

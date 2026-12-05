@@ -1,3 +1,4 @@
+#include "function/StayManagement.hpp"
 void CheckIn(){
 // - B1: Nhập mã đặt phòng hoặc thông tin khách hàng.
 // - B2: Tìm kiếm và hiển thị đặt phòng.

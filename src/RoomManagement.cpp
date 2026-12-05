@@ -1,3 +1,4 @@
+#include "function/RoomManagement.hpp"
 void AddRoom(){
 // - B1: Nhập tầng và số phòng.
 // - B2: Kiểm tra mã phòng đã tồn tại.

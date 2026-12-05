@@ -1,3 +1,4 @@
+#include "function/CustomerManagement.hpp"
 void AddCustomer(){
 // - B1: Nhập thông tin định danh khách hàng (CCCD/hộ chiếu).
 // - B2: Kiểm tra khách hàng đã tồn tại chưa.

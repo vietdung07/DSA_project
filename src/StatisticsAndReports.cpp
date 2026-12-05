@@ -1,3 +1,4 @@
+#include "function/StatisticsAndReports.hpp"
 void GenerateRevenueStatistics(){
 // - B1: Chọn khoảng thời gian.
 // - B2: Chọn phạm vi thống kê.

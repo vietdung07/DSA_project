@@ -1,3 +1,4 @@
+#include "function/BookingManagement.hpp"
 void CreateBooking(){
 // - B1: Nhập thông tin khách hàng đại diện (CCCD).
 // - B2: Kiểm tra khách hàng tồn tại.
