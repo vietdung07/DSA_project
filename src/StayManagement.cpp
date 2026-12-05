@@ -1,0 +1,10 @@
+void CheckIn(){}
+void CheckOut(){}
+void ExtendStay(){}
+void TransferRoom(){}
+void AddGuestToStay(){}
+void UpdateStayGuest(){}
+void ViewStayDetails(){}
+void SearchStay(){}
+void DisplayCurrentStayList(){}
+void ViewStayHistory(){}

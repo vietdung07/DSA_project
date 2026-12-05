@@ -1,0 +1,9 @@
+void AddCustomer(){}
+void UpdateCustomer(){}
+void DeactivateCustomer(){}
+void SearchCustomer(){}
+void DisplayCustomerList(){}
+void ViewCustomerDetails(){}
+void ViewCustomerTransactionHistory(){}
+void ViewCustomerBookingHistory(){}
+void ViewCustomerStayHistory(){}
