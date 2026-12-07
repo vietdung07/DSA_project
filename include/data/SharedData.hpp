@@ -3,124 +3,226 @@
 
 #include <vector>
 #include <string>
-namespace hotel {
-namespace data {
-
-// ============================================================
-//                  DOMAIN DATA TYPES
-// ============================================================
-
-struct Customer
+namespace hotel
 {
-    std::string ID;
-    std::string FullName;
-    std::string PhoneNumber;
-    std::string Email;
-};
+    enum class RoomStatus
+    {
+        Available,
+        Occupied,
+        Reserved,
+        Cleaning,
+        Maintenance
+    };
+    namespace data
+    {
 
-struct Room
-{
-    // TODO: Thong tin phong
-};
+        // ============================================================
+        //                  DOMAIN DATA TYPES
+        // ============================================================
 
-struct RoomType
-{
-    // TODO: Thong tin loai phong
-};
+        struct Customer
+        {
+            std::string ID;
+            std::string FullName;
+            std::string PhoneNumber;
+            std::string Email;
+            std::string Address;
+            std::string IdentityNumber;
+        };
 
-struct Booking
-{
-    // TODO: Thong tin dat phong
-};
+        struct Room
+        {
+            std::string RoomTypeID;
+            int Capacity;
+            double PricePerNight;
+            RoomStatus Status;
+            std::string Description;
+        };
 
-struct Stay
-{
-    // TODO: Thong tin luu tru
-};
+        struct RoomType
+        {
+            std::string ID;
+            std::string Name;
 
-struct Service
-{
-    // TODO: Thong tin dich vu
-};
+            int Capacity;
+            double BasePrice;
 
-struct ServiceUsage
-{
-    // TODO: Thong tin su dung dich vu
-};
+            std::string Description;
+        };
 
-struct Invoice
-{
-    // TODO: Thong tin hoa don
-};
+        struct Booking
+        {
+            std::string ID;
 
-struct Payment
-{
-    // TODO: Thong tin thanh toan
-};
+            std::string CustomerID;
+            std::string RoomID;
 
-struct CleaningRequest
-{
-    // TODO: Yeu cau ve sinh
-};
+            std::string BookingDate;
+            std::string CheckInDate;
+            std::string CheckOutDate;
 
-struct MaintenanceRequest
-{
-    // TODO: Yeu cau bao tri
-};
+            int NumberOfGuests;
 
-struct VIPBookingRequest
-{
-    // TODO: Yeu cau dat phong VIP
-};
+            double TotalPrice;
 
-// struct OperationRecord
-// {
-//     // TODO: Thong tin thao tac de hoan tac
-// };
+            std::string Status;
+        };
 
+        struct Stay
+        {
+            std::string ID;
 
-// ============================================================
-//                  SHARED APPLICATION DATA
-// ============================================================
+            std::string BookingID;
+            std::string CustomerID;
+            std::string RoomID;
 
-using CustomerList = std::vector<Customer>; //tam thoi
-using RoomList =  std::vector<Room>; //tam thoi
-using RoomTypeList =  std::vector<RoomType>; //tam thoi
-using BookingList =  std::vector<Booking>; //tam thoi
-using StayList =  std::vector<Stay>; //tam thoi
-// using ServiceList =  std::vector<Service>;
-// using ServiceUsageList =  std::vector<ServiceUsage>;
-using InvoiceList =  std::vector<Invoice>; //tam thoi
-using PaymentList =  std::vector<Payment>; //tam thoi 
-using CleaningRequestList =  std::vector<CleaningRequest>; //tam thoi
-using MaintenanceRequestList =  std::vector<MaintenanceRequest>; //tam thoi
-using VIPBookingRequestList =  std::vector<VIPBookingRequest>; //tam thoi
-struct SharedData
-{
-    CustomerList customers;
-    RoomList rooms;
-    RoomTypeList roomTypes;
-    BookingList bookings;
-    StayList stays;
-    // ServiceList services;
-    // ServiceUsageList serviceUsages;
-    InvoiceList invoices;
-    PaymentList payments;
-    CleaningRequestList cleaningRequests;
-    MaintenanceRequestList maintenanceRequests;
-    VIPBookingRequestList vipBookingRequests;
-};
+            std::string ActualCheckIn;
+            std::string ActualCheckOut;
 
+            std::string Status;
+        };
 
-// ============================================================
-//                  SHARED DATA ACCESS
-// ============================================================
+        struct Service
+        {
+            // TODO: Thong tin dich vu
+        };
 
-inline SharedData& GetSharedData()
-{
-    static SharedData instance;
-    return instance;
-}
+        struct ServiceUsage
+        {
+            // TODO: Thong tin su dung dich vu
+        };
 
-} // namespace data
+        struct Invoice
+        {
+            std::string ID;
+
+            std::string StayID;
+            std::string CustomerID;
+
+            std::string IssueDate;
+            std::string DueDate;
+
+            double RoomCharge;
+            double ServiceCharge;
+            double Discount;
+            double Tax;
+            double TotalAmount;
+
+            std::string Status;
+        };
+
+        struct Payment
+        {
+            std::string ID;
+
+            std::string InvoiceID;
+
+            double Amount;
+
+            std::string PaymentDate;
+            std::string PaymentMethod;
+            std::string TransactionReference;
+
+            std::string Status;
+        };
+
+        struct CleaningRequest
+        {
+            std::string ID;
+
+            std::string RoomID;
+
+            std::string RequestDate;
+            std::string CompletionDate;
+
+            std::string Priority;
+            std::string Status;
+
+            std::string Description;
+            std::string AssignedEmployeeID;
+        };
+
+        struct MaintenanceRequest
+        {
+            std::string ID;
+
+            std::string RoomID;
+
+            std::string RequestDate;
+            std::string CompletionDate;
+
+            std::string Priority;
+            std::string Status;
+
+            std::string Description;
+            std::string AssignedEmployeeID;
+
+            double RepairCost;
+        };
+
+        struct VIPBookingRequest
+        {
+            std::string ID;
+
+            std::string CustomerID;
+            std::string RoomID;
+
+            std::string RequestDate;
+            std::string CheckInDate;
+            std::string CheckOutDate;
+
+            std::string SpecialRequirements;
+            std::string ApprovalStatus;
+
+            std::string ApprovedBy;
+        };
+
+        // struct OperationRecord
+        // {
+        //     // TODO: Thong tin thao tac de hoan tac
+        // };
+
+        // ============================================================
+        //                  SHARED APPLICATION DATA
+        // ============================================================
+
+        using CustomerList = std::vector<Customer>; // tam thoi
+        using RoomList = std::vector<Room>;         // tam thoi array 2 dimension
+        using RoomTypeList = std::vector<RoomType>; // tam thoi 
+        using BookingList = std::vector<Booking>;   // tam thoi
+        using StayList = std::vector<Stay>;         // tam thoi
+        // using ServiceList =  std::vector<Service>;
+        // using ServiceUsageList =  std::vector<ServiceUsage>;
+        using InvoiceList = std::vector<Invoice>;                       // tam thoi
+        using PaymentList = std::vector<Payment>;                       // tam thoi
+        using CleaningRequestList = std::vector<CleaningRequest>;       // tam thoi
+        using MaintenanceRequestList = std::vector<MaintenanceRequest>; // tam thoi
+        using VIPBookingRequestList = std::vector<VIPBookingRequest>;   // priority queue
+        struct SharedData
+        {
+            CustomerList customers;
+            RoomList rooms;
+            RoomTypeList roomTypes;
+            BookingList bookings;
+            StayList stays;
+            // ServiceList services;
+            // ServiceUsageList serviceUsages;
+            InvoiceList invoices;
+            PaymentList payments;
+            CleaningRequestList cleaningRequests;
+            MaintenanceRequestList maintenanceRequests;
+            VIPBookingRequestList vipBookingRequests;
+        };
+
+        // ============================================================
+        //                  SHARED DATA ACCESS
+        // ============================================================
+
+        inline SharedData &GetSharedData()
+        {
+            static SharedData instance;
+            return instance;
+        }
+
+    } // namespace data
 } // namespace hotel

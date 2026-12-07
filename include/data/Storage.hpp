@@ -29,8 +29,8 @@ namespace hotel
         // bool LoadService(vector<Customer>& customers);
         // bool LoadServiceUsage(vector<Customer>& customers);
         bool LoadInvoices(InvoiceList &Invoices, std::string& error);
-        bool LoadCleaningRequests(CleaningRequestList &CleaningRequests, std::string& error);
-        bool LoadMaintenanceRequests(MaintenanceRequestList &MaintenanceRequests, std::string& error);
+        // bool LoadCleaningRequests(CleaningRequestList &CleaningRequests, std::string& error);
+        // bool LoadMaintenanceRequests(MaintenanceRequestList &MaintenanceRequests, std::string& error);
         bool LoadVIPBookingRequests(VIPBookingRequestList &VIPBookingRequests, std::string& error);
 
         bool SaveCustomers(const CustomerList &Customers, std::string& error);
@@ -41,8 +41,8 @@ namespace hotel
         // bool LoadService(vector<Customer>& customers);
         // bool LoadServiceUsage(vector<Customer>& customers);
         bool SaveInvoices(const InvoiceList &Invoices, std::string& error);
-        bool SaveCleaningRequests(const CleaningRequestList &CleaningRequests, std::string& error);
-        bool SaveMaintenanceRequests(const MaintenanceRequestList &MaintenanceRequests, std::string& error);
+        // bool SaveCleaningRequests(const CleaningRequestList &CleaningRequests, std::string& error);
+        // bool SaveMaintenanceRequests(const MaintenanceRequestList &MaintenanceRequests, std::string& error);
         bool SaveVIPBookingRequests(const VIPBookingRequestList &VIPBookingRequests, std::string& error);
     }
 
