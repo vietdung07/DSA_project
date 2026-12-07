@@ -1,78 +1,669 @@
 #include "function/StayManagement.hpp"
-void CheckIn(){
-// - B1: Nhập mã đặt phòng hoặc thông tin khách hàng.
-// - B2: Tìm kiếm và hiển thị đặt phòng.
-// - B3: Kiểm tra trạng thái đặt phòng.
-// - B4: Kiểm tra phòng có đủ điều kiện nhận khách không.
-// - B5: Xác nhận thông tin khách hàng và số lượng người lưu trú.
-// - B6: Ghi nhận thông tin những người thực tế lưu trú.
-// - B7: Xác nhận check-in.
-// - B8: Tạo thông tin lưu trú và cập nhật trạng thái phòng.
-// - B9: Thông báo kết quả.
+
+#include "data/ManagementHelpers.hpp"
+#include "data/SharedData.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <iomanip>
+#include <iostream>
+#include <sstream>
+#include <string>
+
+namespace
+{
+    using hotel::BookingStatus;
+    using hotel::InvoiceStatus;
+    using hotel::RoomStatus;
+    using hotel::StayStatus;
+    using hotel::data::Booking;
+    using hotel::data::Customer;
+    using hotel::data::Invoice;
+    using hotel::data::Room;
+    using hotel::data::RoomKey;
+    using hotel::data::SharedData;
+    using hotel::data::Stay;
+
+    Booking *FindBooking(SharedData &data, const std::string &id)
+    {
+        Booking probe;
+        probe.ID = id;
+        return data.bookings.find(probe);
+    }
+
+    const Booking *FindBooking(const SharedData &data, const std::string &id)
+    {
+        Booking probe;
+        probe.ID = id;
+        return data.bookings.find(probe);
+    }
+
+    Stay *FindStay(SharedData &data, const std::string &id)
+    {
+        Stay *result = nullptr;
+        data.stays.traverse([&](Stay &stay)
+        {
+            if (stay.ID == id)
+                result = &stay;
+        });
+        return result;
+    }
+
+    const Stay *FindStay(const SharedData &data, const std::string &id)
+    {
+        const Stay *result = nullptr;
+        data.stays.traverse([&](const Stay &stay)
+        {
+            if (stay.ID == id)
+                result = &stay;
+        });
+        return result;
+    }
+
+    Customer *FindCustomer(SharedData &data, const std::string &identifier)
+    {
+        Customer *result = nullptr;
+        data.customers.traverse([&](Customer &customer)
+        {
+            if (customer.ID == identifier || customer.IdentityNumber == identifier)
+                result = &customer;
+        });
+        return result;
+    }
+
+    const Customer *FindCustomer(const SharedData &data, const std::string &id)
+    {
+        const Customer *result = nullptr;
+        data.customers.traverse([&](const Customer &customer)
+        {
+            if (customer.ID == id)
+                result = &customer;
+        });
+        return result;
+    }
+
+    Room *FindRoom(SharedData &data, const RoomKey &key)
+    {
+        Room probe;
+        probe.Floor = key.Floor;
+        probe.RoomNumber = key.RoomNumber;
+        return data.rooms.find(probe);
+    }
+
+    double PriceForRoom(const SharedData &data, const Room &room)
+    {
+        if (room.PricePerNight > 0.0)
+            return room.PricePerNight;
+        double result = 0.0;
+        data.roomTypes.traverse([&](const auto &type)
+        {
+            if (type.ID == room.RoomTypeID)
+                result = type.BasePrice;
+        });
+        return result;
+    }
+
+    bool BookingBlocks(BookingStatus status)
+    {
+        return status == BookingStatus::Pending || status == BookingStatus::Confirmed;
+    }
+
+    bool Overlap(const std::string &start, const std::string &end,
+                 const std::string &otherStart, const std::string &otherEnd)
+    {
+        return start < otherEnd && otherStart < end;
+    }
+
+    bool RoomAvailable(const SharedData &data, const Room &room, const std::string &start,
+                       const std::string &end, const std::string &excludedBookingID,
+                       std::size_t guests)
+    {
+        if (!room.Active || room.Capacity < static_cast<int>(guests) ||
+            room.Status == RoomStatus::Cleaning || room.Status == RoomStatus::Maintenance)
+            return false;
+        bool conflict = false;
+        data.bookings.inorder([&](const Booking &booking)
+        {
+            if (booking.ID != excludedBookingID && booking.Room.Floor == room.Floor &&
+                booking.Room.RoomNumber == room.RoomNumber && BookingBlocks(booking.Status) &&
+                Overlap(start, end, booking.CheckInDate, booking.CheckOutDate))
+                conflict = true;
+        });
+        data.stays.traverse([&](const Stay &stay)
+        {
+            if (stay.Status == StayStatus::Active && stay.ID != excludedBookingID &&
+                stay.Room.Floor == room.Floor && stay.Room.RoomNumber == room.RoomNumber &&
+                Overlap(start, end, stay.ActualCheckIn,
+                        stay.ActualCheckOut.empty() ? end : stay.ActualCheckOut))
+                conflict = true;
+        });
+        return !conflict;
+    }
+
+    std::string NewStayID(const SharedData &data)
+    {
+        const std::string date = hotel::management::Today();
+        const std::string datePart = date.substr(0, 4) + date.substr(5, 2) + date.substr(8, 2);
+        for (std::size_t sequence = 1;; ++sequence)
+        {
+            std::ostringstream candidate;
+            candidate << "ST-" << datePart << '-' << std::setfill('0') << std::setw(4) << sequence;
+            if (!FindStay(data, candidate.str()))
+                return candidate.str();
+        }
+    }
+
+    std::string NewInvoiceID(const SharedData &data)
+    {
+        const std::string date = hotel::management::Today();
+        const std::string datePart = date.substr(0, 4) + date.substr(5, 2) + date.substr(8, 2);
+        for (std::size_t sequence = 1;; ++sequence)
+        {
+            std::ostringstream candidate;
+            candidate << "INV-" << datePart << '-' << std::setfill('0') << std::setw(4) << sequence;
+            bool exists = false;
+            data.invoices.traverse([&](const Invoice &invoice)
+            {
+                if (invoice.ID == candidate.str())
+                    exists = true;
+            });
+            if (!exists)
+                return candidate.str();
+        }
+    }
+
+    bool HasInvoiceForStay(const SharedData &data, const std::string &stayID)
+    {
+        bool found = false;
+        data.invoices.traverse([&](const Invoice &invoice)
+        {
+            if (invoice.StayID == stayID && invoice.Status != InvoiceStatus::Cancelled)
+                found = true;
+        });
+        return found;
+    }
+
+    bool HasGuest(const Stay &stay, const std::string &guestID)
+    {
+        bool found = false;
+        stay.GuestIDs.traverse([&](const std::string &id)
+        {
+            if (id == guestID)
+                found = true;
+        });
+        return found;
+    }
+
+    void PrintStay(const SharedData &data, const Stay &stay)
+    {
+        const Booking *booking = FindBooking(data, stay.BookingID);
+        const Customer *customer = FindCustomer(data, stay.CustomerID);
+        std::cout << "Ma luu tru: " << stay.ID << '\n'
+                  << "Booking: " << stay.BookingID << '\n'
+                  << "Khach dai dien: " << (customer ? customer->FullName : stay.CustomerID) << '\n'
+                  << "Phong: " << stay.Room.Floor << '-' << stay.Room.RoomNumber << '\n'
+                  << "Check-in thuc te: " << stay.ActualCheckIn << '\n'
+                  << "Check-out thuc te: "
+                  << (stay.ActualCheckOut.empty() ? "Chua check-out" : stay.ActualCheckOut) << '\n'
+                  << "Trang thai: " << (stay.Status == StayStatus::Active ? "Dang luu tru" : "Da ket thuc") << '\n'
+                  << "Khach trong luot o:\n";
+        stay.GuestIDs.traverse([&](const std::string &guestID)
+        {
+            const Customer *guest = FindCustomer(data, guestID);
+            std::cout << "  " << (guest ? guest->FullName : guestID) << " [" << guestID << "]\n";
+        });
+        if (booking)
+            std::cout << "Du kien tra phong: " << booking->CheckOutDate
+                      << " | Gia/dem: " << std::fixed << std::setprecision(2)
+                      << booking->PricePerNight << '\n';
+        std::cout << std::defaultfloat;
+    }
+
+    bool StayMatches(const SharedData &data, const Stay &stay, const std::string &query)
+    {
+        std::ostringstream fields;
+        fields << stay.ID << ' ' << stay.BookingID << ' ' << stay.CustomerID << ' '
+               << stay.Room.Floor << ' ' << stay.Room.RoomNumber << ' '
+               << stay.ActualCheckIn << ' ' << stay.ActualCheckOut;
+        const Customer *customer = FindCustomer(data, stay.CustomerID);
+        if (customer)
+            fields << ' ' << customer->FullName << ' ' << customer->IdentityNumber;
+        return hotel::management::Lowercase(fields.str()).find(
+                   hotel::management::Lowercase(query)) != std::string::npos;
+    }
 }
-void CheckOut(){
-// - B1: Nhập mã lưu trú hoặc mã phòng.
-// - B2: Hiển thị thông tin lưu trú.
-// - B3: Kiểm tra thời gian lưu trú thực tế.
-// - B4: Tổng hợp tiền phòng và chi phí dịch vụ.
-// - B5: Chuyển sang quy trình tạo hóa đơn.
-// - B6: Ghi nhận thanh toán hoặc công nợ còn lại.
-// - B7: Xác nhận check-out.
-// - B8: Kết thúc lưu trú và chuyển phòng sang trạng thái cần vệ sinh.
-// - B9: Thông báo kết quả.
+
+void CheckIn()
+{
+    SharedData &data = hotel::data::GetSharedData();
+    std::string bookingID;
+    if (!hotel::management::ReadText("Ma booking: ", bookingID))
+        return;
+    Booking *booking = FindBooking(data, bookingID);
+    if (!booking)
+    {
+        std::cout << "Khong tim thay booking.\n";
+        return;
+    }
+    if (booking->Status != BookingStatus::Confirmed)
+    {
+        std::cout << "Chi booking da xac nhan moi duoc check-in.\n";
+        return;
+    }
+    const std::string today = hotel::management::Today();
+    if (today < booking->CheckInDate || today >= booking->CheckOutDate)
+    {
+        std::cout << "Chi check-in trong khoang ngay booking (check-in <= hom nay < check-out).\n";
+        return;
+    }
+    bool existingStay = false;
+    data.stays.traverse([&](const Stay &stay)
+    {
+        if (stay.BookingID == bookingID && stay.Status == StayStatus::Active)
+            existingStay = true;
+    });
+    Room *room = FindRoom(data, booking->Room);
+    if (existingStay || !room || !room->Active ||
+        room->Status == RoomStatus::Cleaning || room->Status == RoomStatus::Maintenance)
+    {
+        std::cout << "Booking da co stay dang mo hoac phong khong du dieu kien check-in.\n";
+        return;
+    }
+
+    int guestCount = 0;
+    if (!hotel::management::ReadInteger("So khach thuc te (1 den suc chua phong): ", guestCount) ||
+        guestCount < 1 || guestCount > room->Capacity)
+    {
+        std::cout << "So khach vuot suc chua phong hoac khong hop le.\n";
+        return;
+    }
+
+    Stay stay;
+    stay.ID = NewStayID(data);
+    stay.BookingID = booking->ID;
+    stay.CustomerID = booking->CustomerID;
+    stay.Room = booking->Room;
+    stay.ActualCheckIn = today;
+    stay.Status = StayStatus::Active;
+    for (int index = 0; index < guestCount; ++index)
+    {
+        std::string identifier;
+        if (index == 0)
+        {
+            identifier = booking->CustomerID;
+        }
+        else if (!hotel::management::ReadText("Ma khach/CCCD nguoi luu tru: ", identifier))
+        {
+            return;
+        }
+        Customer *guest = FindCustomer(data, identifier);
+        if (!guest || !guest->Active)
+        {
+            std::cout << "Khach luu tru khong ton tai hoac da ngung hoat dong: " << identifier << '\n';
+            return;
+        }
+        if (HasGuest(stay, guest->ID))
+        {
+            std::cout << "Khong the them mot khach hai lan trong cung luot luu tru.\n";
+            return;
+        }
+        stay.GuestIDs.pushBack(guest->ID);
+    }
+    std::cout << "\nThong tin check-in:\n";
+    PrintStay(data, stay);
+    bool confirmed = false;
+    if (!hotel::management::ReadConfirmation("Xac nhan check-in?", confirmed) || !confirmed)
+        return;
+
+    const std::string stayID = stay.ID;
+    booking->NumberOfGuests = guestCount;
+    data.stays.pushBack(std::move(stay));
+    room->Status = RoomStatus::Occupied;
+    std::cout << "Da check-in. Ma luu tru: " << stayID << '\n';
 }
-void ExtendStay(){
-// - B1: Nhập mã lưu trú.
-// - B2: Kiểm tra trạng thái lưu trú.
-// - B3: Nhập thời gian check-out mới.
-// - B4: Kiểm tra khả năng tiếp tục sử dụng phòng.
-// - B5: Hiển thị chi phí phát sinh.
-// - B6: Xác nhận gia hạn.
-// - B7: Cập nhật thông tin và thông báo kết quả.
+
+void CheckOut()
+{
+    SharedData &data = hotel::data::GetSharedData();
+    std::string id;
+    if (!hotel::management::ReadText("Ma luu tru can check-out: ", id))
+        return;
+    Stay *stay = FindStay(data, id);
+    if (!stay || stay->Status != StayStatus::Active)
+    {
+        std::cout << "Khong tim thay luot luu tru dang hoat dong.\n";
+        return;
+    }
+    const std::string today = hotel::management::Today();
+    if (today <= stay->ActualCheckIn)
+    {
+        std::cout << "Thoi diem check-out phai sau ngay check-in.\n";
+        return;
+    }
+    Booking *booking = FindBooking(data, stay->BookingID);
+    Room *room = FindRoom(data, stay->Room);
+    if (!booking || !room)
+    {
+        std::cout << "Du lieu booking/phong lien ket voi stay khong day du.\n";
+        return;
+    }
+    if (HasInvoiceForStay(data, stay->ID))
+    {
+        std::cout << "Stay da co hoa don; khong the tao hoa don checkout trung lap.\n";
+        return;
+    }
+
+    long long nights = hotel::management::NightsBetween(stay->ActualCheckIn, today);
+    if (nights < 1)
+        nights = 1;
+    Invoice invoice{};
+    invoice.ID = NewInvoiceID(data);
+    invoice.StayID = stay->ID;
+    invoice.CustomerID = stay->CustomerID;
+    invoice.IssueDate = today;
+    invoice.DueDate = today;
+    invoice.RoomCharge = booking->PricePerNight * static_cast<double>(nights);
+    invoice.TotalAmount = invoice.RoomCharge;
+    invoice.Status = InvoiceStatus::Unpaid;
+    if (!std::isfinite(invoice.TotalAmount))
+    {
+        std::cout << "Tong tien phong vuot gioi han tinh toan.\n";
+        return;
+    }
+    std::cout << "Hoa don checkout du kien " << invoice.ID << '\n'
+              << "Dem tinh phi: " << nights << '\n'
+              << "Tien phong: " << std::fixed << std::setprecision(2) << invoice.RoomCharge << '\n'
+              << std::defaultfloat;
+    bool confirmed = false;
+    if (!hotel::management::ReadConfirmation("Xac nhan check-out va lap hoa don?", confirmed) || !confirmed)
+        return;
+
+    data.invoices.pushBack(invoice);
+    stay->ActualCheckOut = today;
+    stay->Status = StayStatus::Completed;
+    booking->Status = BookingStatus::Completed;
+    room->Status = RoomStatus::Available;
+    std::cout << "Da check-out. Hoa don " << invoice.ID << " duoc tao; hay ghi nhan thanh toan trong menu hoa don.\n";
 }
-void TransferRoom(){
-// - B1: Nhập mã lưu trú.
-// - B2: Hiển thị thông tin phòng hiện tại.
-// - B3: Nhập tiêu chí phòng mới.
-// - B4: Hiển thị danh sách phòng khả dụng.
-// - B5: Chọn phòng mới.
-// - B6: Hiển thị chênh lệch giá và chi phí phát sinh nếu có.
-// - B7: Xác nhận chuyển phòng.
-// - B8: Cập nhật thông tin lưu trú và trạng thái hai phòng.
-// - B9: Thông báo kết quả.
+
+void ExtendStay()
+{
+    SharedData &data = hotel::data::GetSharedData();
+    std::string id;
+    if (!hotel::management::ReadText("Ma luu tru: ", id))
+        return;
+    Stay *stay = FindStay(data, id);
+    if (!stay || stay->Status != StayStatus::Active)
+    {
+        std::cout << "Khong tim thay stay dang hoat dong.\n";
+        return;
+    }
+    Booking *booking = FindBooking(data, stay->BookingID);
+    if (!booking)
+    {
+        std::cout << "Khong tim thay booking lien quan.\n";
+        return;
+    }
+    std::string newCheckOut;
+    if (!hotel::management::ReadDate("Ngay check-out moi", newCheckOut))
+        return;
+    if (newCheckOut <= booking->CheckOutDate)
+    {
+        std::cout << "Ngay moi phai muon hon ngay check-out hien tai.\n";
+        return;
+    }
+    bool conflict = false;
+    data.bookings.inorder([&](const Booking &other)
+    {
+        if (other.ID != booking->ID && other.Room == booking->Room &&
+            BookingBlocks(other.Status) &&
+            Overlap(booking->CheckOutDate, newCheckOut, other.CheckInDate, other.CheckOutDate))
+            conflict = true;
+    });
+    if (conflict)
+    {
+        std::cout << "Phong da co booking tiep theo trong khoang gia han.\n";
+        return;
+    }
+    const double newTotal = booking->PricePerNight *
+                            static_cast<double>(hotel::management::NightsBetween(booking->CheckInDate, newCheckOut));
+    if (!std::isfinite(newTotal) || newTotal < booking->DepositPaid)
+    {
+        std::cout << "Tong tien sau gia han khong hop le hoac nho hon tien coc.\n";
+        return;
+    }
+    std::cout << "Tong cu: " << booking->TotalPrice << " | tong moi: "
+              << std::fixed << std::setprecision(2) << newTotal << '\n' << std::defaultfloat;
+    bool confirmed = false;
+    if (!hotel::management::ReadConfirmation("Xac nhan gia han?", confirmed) || !confirmed)
+        return;
+    booking->CheckOutDate = newCheckOut;
+    booking->TotalPrice = newTotal;
+    std::cout << "Da gia han den " << newCheckOut << ".\n";
 }
-void AddGuestToStay(){
-// - B1: Chọn lượt lưu trú.
-// - B2: Nhập thông tin khách cần thêm.
-// - B3: Kiểm tra thông tin định danh.
-// - B4: Kiểm tra sức chứa phòng.
-// - B5: Hiển thị thông tin và yêu cầu xác nhận.
-// - B6: Cập nhật danh sách khách lưu trú.
+
+void TransferRoom()
+{
+    SharedData &data = hotel::data::GetSharedData();
+    std::string id;
+    if (!hotel::management::ReadText("Ma luu tru: ", id))
+        return;
+    Stay *stay = FindStay(data, id);
+    if (!stay || stay->Status != StayStatus::Active)
+    {
+        std::cout << "Khong tim thay stay dang hoat dong.\n";
+        return;
+    }
+    Booking *booking = FindBooking(data, stay->BookingID);
+    Room *oldRoom = FindRoom(data, stay->Room);
+    if (!booking || !oldRoom)
+    {
+        std::cout << "Du lieu booking/phong khong day du.\n";
+        return;
+    }
+    RoomKey nextKey;
+    if (!hotel::management::ReadInteger("Tang phong moi: ", nextKey.Floor) ||
+        !hotel::management::ReadInteger("So phong moi: ", nextKey.RoomNumber))
+        return;
+    if (nextKey == stay->Room)
+    {
+        std::cout << "Phong moi trung voi phong hien tai.\n";
+        return;
+    }
+    Room *newRoom = FindRoom(data, nextKey);
+    if (!newRoom || !RoomAvailable(data, *newRoom, hotel::management::Today(),
+                                   booking->CheckOutDate, booking->ID, stay->GuestIDs.size()))
+    {
+        std::cout << "Phong moi khong ton tai, khong du suc chua hoac khong kha dung.\n";
+        return;
+    }
+    const double newRate = PriceForRoom(data, *newRoom);
+    const double newTotal = newRate *
+                            static_cast<double>(hotel::management::NightsBetween(
+                                booking->CheckInDate, booking->CheckOutDate));
+    if (!std::isfinite(newTotal) || newTotal < booking->DepositPaid)
+    {
+        std::cout << "Gia phong moi khong hop le hoac tong tien thap hon tien coc.\n";
+        return;
+    }
+    std::cout << "Phong cu: " << stay->Room.Floor << '-' << stay->Room.RoomNumber
+              << " | phong moi: " << nextKey.Floor << '-' << nextKey.RoomNumber << '\n'
+              << "Tong tien moi: " << std::fixed << std::setprecision(2) << newTotal << '\n'
+              << std::defaultfloat;
+    bool confirmed = false;
+    if (!hotel::management::ReadConfirmation("Xac nhan chuyen phong?", confirmed) || !confirmed)
+        return;
+    oldRoom->Status = RoomStatus::Available;
+    newRoom->Status = RoomStatus::Occupied;
+    stay->Room = nextKey;
+    booking->Room = nextKey;
+    booking->PricePerNight = newRate;
+    booking->TotalPrice = newTotal;
+    std::cout << "Da chuyen phong.\n";
 }
-void UpdateStayGuest(){
-// - B1: Chọn lượt lưu trú.
-// - B2: Chọn khách cần cập nhật.
-// - B3: Nhập thông tin mới.
-// - B4: Hiển thị thông tin và xác nhận.
-// - B5: Thông báo kết quả.
+
+void AddGuestToStay()
+{
+    SharedData &data = hotel::data::GetSharedData();
+    std::string id;
+    if (!hotel::management::ReadText("Ma luu tru: ", id))
+        return;
+    Stay *stay = FindStay(data, id);
+    if (!stay || stay->Status != StayStatus::Active)
+    {
+        std::cout << "Khong tim thay stay dang hoat dong.\n";
+        return;
+    }
+    Room *room = FindRoom(data, stay->Room);
+    if (!room || stay->GuestIDs.size() >= static_cast<std::size_t>(room->Capacity))
+    {
+        std::cout << "Da dat suc chua phong hoac khong tim thay phong.\n";
+        return;
+    }
+    std::string identifier;
+    if (!hotel::management::ReadText("Ma khach/CCCD nguoi can them: ", identifier))
+        return;
+    Customer *customer = FindCustomer(data, identifier);
+    if (!customer || !customer->Active)
+    {
+        std::cout << "Khach khong ton tai hoac da ngung hoat dong.\n";
+        return;
+    }
+    if (HasGuest(*stay, customer->ID))
+    {
+        std::cout << "Khach da co trong stay.\n";
+        return;
+    }
+    bool confirmed = false;
+    if (!hotel::management::ReadConfirmation("Them khach vao luot luu tru?", confirmed) || !confirmed)
+        return;
+    stay->GuestIDs.pushBack(customer->ID);
+    std::cout << "Da them " << customer->FullName << " vao luot luu tru.\n";
 }
-void ViewStayDetails(){
-// - B1: Nhập mã lưu trú hoặc tiêu chí tìm kiếm.
-// - B2: Hiển thị kết quả.
-// - B3: Chọn lượt lưu trú để xem thông tin chi tiết, danh sách khách, phòng và chi phí phát sinh.
+
+void UpdateStayGuest()
+{
+    SharedData &data = hotel::data::GetSharedData();
+    std::string id;
+    std::string oldIdentifier;
+    std::string newIdentifier;
+    if (!hotel::management::ReadText("Ma luu tru: ", id))
+        return;
+    Stay *stay = FindStay(data, id);
+    if (!stay || stay->Status != StayStatus::Active)
+    {
+        std::cout << "Khong tim thay stay dang hoat dong.\n";
+        return;
+    }
+    if (!hotel::management::ReadText("Ma khach hien tai trong stay: ", oldIdentifier) ||
+        !hotel::management::ReadText("Ma/CCCD khach thay the: ", newIdentifier))
+        return;
+    Customer *replacement = FindCustomer(data, newIdentifier);
+    if (!replacement || !replacement->Active)
+    {
+        std::cout << "Khach thay the khong ton tai hoac da ngung hoat dong.\n";
+        return;
+    }
+    Customer *oldGuest = FindCustomer(data, oldIdentifier);
+    if (!oldGuest || !HasGuest(*stay, oldGuest->ID) || HasGuest(*stay, replacement->ID))
+    {
+        std::cout << "Khach cu khong thuoc stay hoac khach moi da co trong stay.\n";
+        return;
+    }
+    bool confirmed = false;
+    if (!hotel::management::ReadConfirmation("Thay khach luu tru?", confirmed) || !confirmed)
+        return;
+    hotel::data::IDList updatedGuests;
+    stay->GuestIDs.traverse([&](const std::string &guestID)
+    {
+        updatedGuests.pushBack(guestID == oldGuest->ID ? replacement->ID : guestID);
+    });
+    stay->GuestIDs = std::move(updatedGuests);
+    std::cout << "Da cap nhat khach trong stay.\n";
 }
-void SearchStay(){
-// - B1: Nhập mã lưu trú hoặc tiêu chí tìm kiếm.
-// - B2: Hiển thị kết quả.
-// - B3: Chọn lượt lưu trú để xem thông tin chi tiết, danh sách khách, phòng và chi phí phát sinh.
+
+void ViewStayDetails()
+{
+    const SharedData &data = hotel::data::GetSharedData();
+    std::string id;
+    if (!hotel::management::ReadText("Ma luu tru: ", id))
+        return;
+    const Stay *stay = FindStay(data, id);
+    if (!stay)
+    {
+        std::cout << "Khong tim thay luot luu tru.\n";
+        return;
+    }
+    PrintStay(data, *stay);
 }
-void DisplayCurrentStayList(){
-// - B1: Nhập mã lưu trú hoặc tiêu chí tìm kiếm.
-// - B2: Hiển thị kết quả.
-// - B3: Chọn lượt lưu trú để xem thông tin chi tiết, danh sách khách, phòng và chi phí phát sinh.
+
+void SearchStay()
+{
+    const SharedData &data = hotel::data::GetSharedData();
+    std::string query;
+    if (!hotel::management::ReadText("Tim theo ma stay, booking, phong, khach hoac ngay: ", query) ||
+        query.empty())
+        return;
+    bool found = false;
+    data.stays.traverse([&](const Stay &stay)
+    {
+        if (StayMatches(data, stay, query))
+        {
+            std::cout << '\n';
+            PrintStay(data, stay);
+            found = true;
+        }
+    });
+    if (!found)
+        std::cout << "Khong tim thay stay.\n";
 }
-void ViewStayHistory(){
-// - B1: Nhập mã lưu trú hoặc tiêu chí tìm kiếm.
-// - B2: Hiển thị kết quả.
-// - B3: Chọn lượt lưu trú để xem thông tin chi tiết, danh sách khách, phòng và chi phí phát sinh.
+
+void DisplayCurrentStayList()
+{
+    const SharedData &data = hotel::data::GetSharedData();
+    bool found = false;
+    data.stays.traverse([&](const Stay &stay)
+    {
+        if (stay.Status == StayStatus::Active)
+        {
+            std::cout << '\n';
+            PrintStay(data, stay);
+            found = true;
+        }
+    });
+    if (!found)
+        std::cout << "Hien khong co khach dang luu tru.\n";
+}
+
+void ViewStayHistory()
+{
+    const SharedData &data = hotel::data::GetSharedData();
+    std::string identifier;
+    if (!hotel::management::ReadText("Ma khach/CCCD (de trong de xem tat ca): ", identifier))
+        return;
+    const Customer *customer = identifier.empty() ? nullptr : FindCustomer(data, identifier);
+    if (!identifier.empty() && !customer)
+    {
+        std::cout << "Khong tim thay khach hang.\n";
+        return;
+    }
+    bool found = false;
+    data.stays.traverse([&](const Stay &stay)
+    {
+        bool belongs = customer == nullptr || stay.CustomerID == customer->ID;
+        if (customer)
+            stay.GuestIDs.traverse([&](const std::string &guestID)
+            {
+                if (guestID == customer->ID)
+                    belongs = true;
+            });
+        if (belongs)
+        {
+            std::cout << '\n';
+            PrintStay(data, stay);
+            found = true;
+        }
+    });
+    if (!found)
+        std::cout << "Khong co lich su luu tru phu hop.\n";
 }

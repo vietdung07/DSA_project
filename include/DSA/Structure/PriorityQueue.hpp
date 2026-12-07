@@ -3,12 +3,11 @@
 #include <cstddef>
 #include <functional>
 #include <iostream>
-#include <utility>
-#include <vector>
+#include "SingleLinkedList.hpp"
 
 namespace structure
 {
-    template <class T, class Container = std::vector<T>, class Compare = std::less<T>>
+    template <class T, class Compare = std::less<T>>
     class PriorityQueue
     {
     public:
@@ -38,14 +37,15 @@ namespace structure
 
         void push(const T &value)
         {
-            heap.push_back(value);
-            siftUp(heap.size() - 1);
+            std::size_t index = 0;
+            while (index < heap.size() && !comp(heap.at(index), value))
+                ++index;
+            heap.insert(static_cast<int>(index), value);
         }
 
         void push(T &&value)
         {
-            heap.push_back(std::move(value));
-            siftUp(heap.size() - 1);
+            push(static_cast<const T &>(value));
         }
 
         void pop()
@@ -55,12 +55,7 @@ namespace structure
                 std::cerr << "PriorityQueue is empty" << std::endl;
                 return;
             }
-            heap[0] = std::move(heap.back());
-            heap.pop_back();
-            if (!heap.empty())
-            {
-                siftDown(0);
-            }
+            heap.popFront();
         }
 
         T top() const
@@ -70,68 +65,23 @@ namespace structure
                 std::cerr << "PriorityQueue is empty" << std::endl;
                 return T();
             }
-            return heap[0];
+            return heap.front();
         }
 
         void print() const
         {
-            for (std::size_t i = 0; i < heap.size(); ++i)
+            std::size_t index = 0;
+            heap.traverse([&index](const T &value)
             {
-                std::cout << heap[i];
-                if (i + 1 < heap.size())
-                {
+                if (index > 0)
                     std::cout << " -> ";
-                }
-            }
+                std::cout << value;
+                ++index;
+            });
         }
 
     private:
-        void siftUp(std::size_t index)
-        {
-            while (index > 0)
-            {
-                std::size_t parent = (index - 1) / 2;
-                if (comp(heap[parent], heap[index]))
-                {
-                    std::swap(heap[parent], heap[index]);
-                    index = parent;
-                }
-                else
-                {
-                    break;
-                }
-            }
-        }
-
-        void siftDown(std::size_t index)
-        {
-            std::size_t n = heap.size();
-            while (true)
-            {
-                std::size_t best = index;
-                std::size_t left = 2 * index + 1;
-                std::size_t right = 2 * index + 2;
-
-                if (left < n && comp(heap[best], heap[left]))
-                {
-                    best = left;
-                }
-                if (right < n && comp(heap[best], heap[right]))
-                {
-                    best = right;
-                }
-
-                if (best == index)
-                {
-                    break;
-                }
-
-                std::swap(heap[index], heap[best]);
-                index = best;
-            }
-        }
-
-        Container heap;
+        SingleLinkedList<T> heap;
         Compare comp;
     };
 }

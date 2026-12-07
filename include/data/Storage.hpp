@@ -21,29 +21,23 @@ namespace hotel
                 std::string &error);
         };
         
-        bool LoadCustomers(CustomerList &Customers, std::string& error);
-        bool LoadRooms(RoomList &Rooms, std::string& error);
-        bool LoadRoomTypes(RoomTypeList &RoomTypes, std::string& error);
-        bool LoadBookings(BookingList &Bookings, std::string& error);
-        bool LoadStay(StayList &Stay, std::string& error);
-        // bool LoadService(vector<Customer>& customers);
-        // bool LoadServiceUsage(vector<Customer>& customers);
-        bool LoadInvoices(InvoiceList &Invoices, std::string& error);
-        // bool LoadCleaningRequests(CleaningRequestList &CleaningRequests, std::string& error);
-        // bool LoadMaintenanceRequests(MaintenanceRequestList &MaintenanceRequests, std::string& error);
-        bool LoadVIPBookingRequests(VIPBookingRequestList &VIPBookingRequests, std::string& error);
+        bool LoadCustomers(CustomerList &customers, std::string &error);
+        bool LoadRooms(RoomList &rooms, std::string &error);
+        bool LoadRoomTypes(RoomTypeList &roomTypes, std::string &error);
+        bool LoadBookings(BookingList &bookings, std::string &error);
+        bool LoadStays(StayList &stays, std::string &error);
+        bool LoadInvoices(InvoiceList &invoices, std::string &error);
+        bool LoadPayments(PaymentList &payments, std::string &error);
+        bool LoadVIPBookingRequests(VIPBookingRequestList &requests, std::string &error);
 
-        bool SaveCustomers(const CustomerList &Customers, std::string& error);
-        bool SaveRooms(const RoomList &Rooms, std::string& error);
-        bool SaveRoomTypes(const RoomTypeList &RoomTypes, std::string& error);
-        bool SaveBookings(const BookingList &Bookings, std::string& error);
-        bool SaveStay(const StayList &Stay, std::string& error);
-        // bool LoadService(vector<Customer>& customers);
-        // bool LoadServiceUsage(vector<Customer>& customers);
-        bool SaveInvoices(const InvoiceList &Invoices, std::string& error);
-        // bool SaveCleaningRequests(const CleaningRequestList &CleaningRequests, std::string& error);
-        // bool SaveMaintenanceRequests(const MaintenanceRequestList &MaintenanceRequests, std::string& error);
-        bool SaveVIPBookingRequests(const VIPBookingRequestList &VIPBookingRequests, std::string& error);
+        bool SaveCustomers(const CustomerList &customers, std::string &error);
+        bool SaveRooms(const RoomList &rooms, std::string &error);
+        bool SaveRoomTypes(const RoomTypeList &roomTypes, std::string &error);
+        bool SaveBookings(const BookingList &bookings, std::string &error);
+        bool SaveStays(const StayList &stays, std::string &error);
+        bool SaveInvoices(const InvoiceList &invoices, std::string &error);
+        bool SavePayments(const PaymentList &payments, std::string &error);
+        bool SaveVIPBookingRequests(const VIPBookingRequestList &requests, std::string &error);
     }
 
 }

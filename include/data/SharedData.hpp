@@ -1,8 +1,11 @@
 
 #pragma once
 
-#include <vector>
+#include "DSA/Structure/AvlTree.hpp"
+#include "DSA/Structure/SingleLinkedList.hpp"
+
 #include <string>
+
 namespace hotel
 {
     enum class RoomStatus
@@ -13,6 +16,44 @@ namespace hotel
         Cleaning,
         Maintenance
     };
+
+    enum class BookingStatus
+    {
+        Pending,
+        Confirmed,
+        Cancelled,
+        NoShow,
+        Completed
+    };
+
+    enum class StayStatus
+    {
+        Active,
+        Completed
+    };
+
+    enum class InvoiceStatus
+    {
+        Unpaid,
+        PartiallyPaid,
+        Paid,
+        Cancelled
+    };
+
+    enum class PaymentType
+    {
+        Charge,
+        Refund
+    };
+
+    enum class VIPRequestStatus
+    {
+        Pending,
+        Approved,
+        Cancelled,
+        Rejected
+    };
+
     namespace data
     {
 
@@ -28,26 +69,51 @@ namespace hotel
             std::string Email;
             std::string Address;
             std::string IdentityNumber;
+            bool Active = true;
         };
 
         struct Room
         {
+            int Floor = 0;
+            int RoomNumber = 0;
             std::string RoomTypeID;
-            int Capacity;
-            double PricePerNight;
-            RoomStatus Status;
+            int Capacity = 0;
+            double PricePerNight = 0.0;
+            RoomStatus Status = RoomStatus::Available;
             std::string Description;
+            bool Active = true;
+
+            bool operator<(const Room &other) const
+            {
+                if (Floor != other.Floor)
+                    return Floor < other.Floor;
+                return RoomNumber < other.RoomNumber;
+            }
         };
+
+        struct RoomKey
+        {
+            int Floor = 0;
+            int RoomNumber = 0;
+
+            bool operator==(const RoomKey &other) const
+            {
+                return Floor == other.Floor && RoomNumber == other.RoomNumber;
+            }
+        };
+
+        using IDList = structure::SingleLinkedList<std::string>;
 
         struct RoomType
         {
             std::string ID;
             std::string Name;
 
-            int Capacity;
-            double BasePrice;
+            int Capacity = 0;
+            double BasePrice = 0.0;
 
             std::string Description;
+            bool Active = true;
         };
 
         struct Booking
@@ -55,17 +121,25 @@ namespace hotel
             std::string ID;
 
             std::string CustomerID;
-            std::string RoomID;
+            RoomKey Room;
 
             std::string BookingDate;
             std::string CheckInDate;
             std::string CheckOutDate;
 
-            int NumberOfGuests;
+            int NumberOfGuests = 0;
 
-            double TotalPrice;
+            double PricePerNight = 0.0;
+            double TotalPrice = 0.0;
+            double DepositPaid = 0.0;
 
-            std::string Status;
+            BookingStatus Status = BookingStatus::Pending;
+            std::string CancellationReason;
+
+            bool operator<(const Booking &other) const
+            {
+                return ID < other.ID;
+            }
         };
 
         struct Stay
@@ -74,12 +148,13 @@ namespace hotel
 
             std::string BookingID;
             std::string CustomerID;
-            std::string RoomID;
+            RoomKey Room;
+            IDList GuestIDs;
 
             std::string ActualCheckIn;
             std::string ActualCheckOut;
 
-            std::string Status;
+            StayStatus Status = StayStatus::Active;
         };
 
         struct Service
@@ -102,13 +177,13 @@ namespace hotel
             std::string IssueDate;
             std::string DueDate;
 
-            double RoomCharge;
-            double ServiceCharge;
-            double Discount;
-            double Tax;
-            double TotalAmount;
+            double RoomCharge = 0.0;
+            double ServiceCharge = 0.0;
+            double Discount = 0.0;
+            double Tax = 0.0;
+            double TotalAmount = 0.0;
 
-            std::string Status;
+            InvoiceStatus Status = InvoiceStatus::Unpaid;
         };
 
         struct Payment
@@ -117,13 +192,15 @@ namespace hotel
 
             std::string InvoiceID;
 
-            double Amount;
+            double Amount = 0.0;
 
             std::string PaymentDate;
             std::string PaymentMethod;
             std::string TransactionReference;
 
-            std::string Status;
+            PaymentType Type = PaymentType::Charge;
+            std::string RelatedPaymentID;
+            std::string Reason;
         };
 
         struct CleaningRequest
@@ -165,16 +242,19 @@ namespace hotel
             std::string ID;
 
             std::string CustomerID;
-            std::string RoomID;
+            RoomKey Room;
 
             std::string RequestDate;
             std::string CheckInDate;
             std::string CheckOutDate;
+            int NumberOfGuests = 1;
+            int Priority = 3;
 
             std::string SpecialRequirements;
-            std::string ApprovalStatus;
+            VIPRequestStatus Status = VIPRequestStatus::Pending;
 
             std::string ApprovedBy;
+            std::string ProcessingNote;
         };
 
         // struct OperationRecord
@@ -186,18 +266,18 @@ namespace hotel
         //                  SHARED APPLICATION DATA
         // ============================================================
 
-        using CustomerList = std::vector<Customer>; // tam thoi
-        using RoomList = std::vector<Room>;         // tam thoi array 2 dimension
-        using RoomTypeList = std::vector<RoomType>; // tam thoi 
-        using BookingList = std::vector<Booking>;   // tam thoi
-        using StayList = std::vector<Stay>;         // tam thoi
-        // using ServiceList =  std::vector<Service>;
-        // using ServiceUsageList =  std::vector<ServiceUsage>;
-        using InvoiceList = std::vector<Invoice>;                       // tam thoi
-        using PaymentList = std::vector<Payment>;                       // tam thoi
-        using CleaningRequestList = std::vector<CleaningRequest>;       // tam thoi
-        using MaintenanceRequestList = std::vector<MaintenanceRequest>; // tam thoi
-        using VIPBookingRequestList = std::vector<VIPBookingRequest>;   // priority queue
+        using CustomerList = structure::SingleLinkedList<Customer>;
+        using RoomList = structure::AvlTree<Room>;
+        using RoomTypeList = structure::SingleLinkedList<RoomType>;
+        using BookingList = structure::AvlTree<Booking>;
+        using StayList = structure::SingleLinkedList<Stay>;
+        // using ServiceList = structure::SingleLinkedList<Service>;
+        // using ServiceUsageList = structure::SingleLinkedList<ServiceUsage>;
+        using InvoiceList = structure::SingleLinkedList<Invoice>;
+        using PaymentList = structure::SingleLinkedList<Payment>;
+        using CleaningRequestList = structure::SingleLinkedList<CleaningRequest>;
+        using MaintenanceRequestList = structure::SingleLinkedList<MaintenanceRequest>;
+        using VIPBookingRequestList = structure::SingleLinkedList<VIPBookingRequest>;
         struct SharedData
         {
             CustomerList customers;

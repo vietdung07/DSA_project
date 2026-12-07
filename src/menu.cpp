@@ -1,8 +1,12 @@
 
 #include <iostream>
 #include <limits>
-#include <vector>
+#include <cstddef>
+#include <cstdlib>
+#include <string>
 #include "ui/menu.hpp"
+#include "data/SharedData.hpp"
+#include "data/Storage.hpp"
 #include "function/CustomerManagement.hpp"
 #include "function/RoomManagement.hpp"
 #include "function/BookingManagement.hpp"
@@ -16,6 +20,23 @@
 // #include "function/UndoOperation.hpp"
 
 using namespace std;
+
+namespace
+{
+    void FinishMenuAction(bool saveData)
+    {
+        if (saveData)
+        {
+            hotel::storage::Storage storage;
+            std::string error;
+            if (!storage.Save(hotel::data::GetSharedData(), error))
+                std::cerr << "\nLoi luu du lieu: " << error << '\n';
+            else
+                std::cout << "\nDu lieu da duoc luu.\n";
+        }
+        system("pause");
+    }
+}
 
 void MainMenu()
 {
@@ -112,7 +133,7 @@ void MainMenu()
 //                  CAC HAM HO TRO GIAO DIEN
 // ============================================================
 
-void DisplayMenu(const string &title, const vector<string> &options)
+void DisplayMenu(const string &title, const char *const options[], std::size_t optionCount)
 {
     system("cls");
 
@@ -121,9 +142,9 @@ void DisplayMenu(const string &title, const vector<string> &options)
     cout << "                 " << title << "\n";
     cout << "============================================================\n";
 
-    for (const string &option : options)
+    for (std::size_t index = 0; index < optionCount; ++index)
     {
-        cout << "  " << option << '\n';
+        cout << "  " << options[index] << '\n';
     }
 
     cout << "------------------------------------------------------------\n";
@@ -141,7 +162,6 @@ int ReadMenuChoice()
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
         cout << "\n  Lua chon khong hop le!";
-        system("pause");
 
         return -1;
     }
@@ -161,17 +181,18 @@ void CustomerManagementMenu()
 
     do
     {
-        DisplayMenu("QUAN LY KHACH HANG",
-                    {"1. Them khach hang",
-                     "2. Cap nhat thong tin khach hang",
-                     "3. Xoa / Ngung hoat dong khach hang",
-                     "4. Tim kiem khach hang",
-                     "5. Hien thi danh sach khach hang",
-                     "6. Xem chi tiet khach hang",
-                     "7. Xem lich su giao dich khach hang",
-                     "8. Xem lich su dat phong",
-                     "9. Xem lich su luu tru",
-                     "0. Quay lai"});
+        const char *options[] = {
+            "1. Them khach hang",
+            "2. Cap nhat thong tin khach hang",
+            "3. Xoa / Ngung hoat dong khach hang",
+            "4. Tim kiem khach hang",
+            "5. Hien thi danh sach khach hang",
+            "6. Xem chi tiet khach hang",
+            "7. Xem lich su giao dich khach hang",
+            "8. Xem lich su dat phong",
+            "9. Xem lich su luu tru",
+            "0. Quay lai"};
+        DisplayMenu("QUAN LY KHACH HANG", options, sizeof(options) / sizeof(options[0]));
 
         choice = ReadMenuChoice();
 
@@ -218,9 +239,10 @@ void CustomerManagementMenu()
 
         default:
             cout << "\n  Lua chon khong ton tai!";
-            system("pause");
         }
-
+        if (choice != 0)
+            FinishMenuAction(choice != -1 &&
+                             (choice == 1 || choice == 2 || choice == 3 || choice == 6));
     } while (true);
 }
 
@@ -234,18 +256,19 @@ void RoomManagementMenu()
 
     do
     {
-        DisplayMenu("QUAN LY PHONG",
-                    {"1. Them phong",
-                     "2. Cap nhat thong tin phong",
-                     "3. Xoa / Ngung khai thac phong",
-                     "4. Tim kiem phong",
-                     "5. Hien thi danh sach phong",
-                     "6. Xem chi tiet phong",
-                     "7. Kiem tra tinh trang phong",
-                     "8. Xem lich su su dung phong",
-                     "9. Cap nhat trang thai van hanh phong",
-                     "10. Quan ly loai phong",
-                     "0. Quay lai"});
+        const char *options[] = {
+            "1. Them phong",
+            "2. Cap nhat thong tin phong",
+            "3. Xoa / Ngung khai thac phong",
+            "4. Tim kiem phong",
+            "5. Hien thi danh sach phong",
+            "6. Xem chi tiet phong",
+            "7. Kiem tra tinh trang phong",
+            "8. Xem lich su su dung phong",
+            "9. Cap nhat trang thai van hanh phong",
+            "10. Quan ly loai phong",
+            "0. Quay lai"};
+        DisplayMenu("QUAN LY PHONG", options, sizeof(options) / sizeof(options[0]));
 
         choice = ReadMenuChoice();
 
@@ -296,8 +319,10 @@ void RoomManagementMenu()
 
         default:
             cout << "\n  Lua chon khong ton tai!";
-            system("pause");
         }
+        if (choice != 0 && choice != 10)
+            FinishMenuAction(choice != -1 &&
+                             (choice == 1 || choice == 2 || choice == 3 || choice == 9));
 
     } while (true);
 }
@@ -312,18 +337,20 @@ void BookingManagementMenu()
 
     do
     {
-        DisplayMenu("QUAN LY DAT PHONG",
-                    {"1. Tao dat phong moi",
-                     "2. Cap nhat thong tin dat phong",
-                     "3. Xac nhan dat phong",
-                     "4. Huy dat phong",
-                     "5. Tim kiem dat phong",
-                     "6. Hien thi danh sach dat phong",
-                     "7. Xem chi tiet dat phong",
-                     "8. Kiem tra phong trong",
-                     "9. Ghi nhan tien dat coc",
-                     "10. Ghi nhan khach khong den (No-show)",
-                     "0. Quay lai"});
+        const char *options[] = {
+            "1. Tao dat phong moi",
+            "2. Cap nhat thong tin dat phong",
+            "3. Xac nhan dat phong",
+            "4. Huy dat phong",
+            "5. Tim kiem dat phong",
+            "6. Hien thi danh sach dat phong",
+            "7. Xem chi tiet dat phong",
+            "8. Kiem tra phong trong",
+            "9. Ghi nhan tien dat coc",
+            "10. Ghi nhan khach khong den (No-show)",
+            "11. Hang doi dat phong VIP",
+            "0. Quay lai"};
+        DisplayMenu("QUAN LY DAT PHONG", options, sizeof(options) / sizeof(options[0]));
 
         choice = ReadMenuChoice();
 
@@ -369,13 +396,20 @@ void BookingManagementMenu()
             RecordNoShow();
             break;
 
+        case 11:
+            VIPBookingQueueMenu();
+            break;
+
         case 0:
             return;
 
         default:
             cout << "\n  Lua chon khong ton tai!";
-            system("pause");
         }
+        if (choice != 0 && choice != 11)
+            FinishMenuAction(choice != -1 &&
+                             (choice == 1 || choice == 2 || choice == 3 || choice == 4 ||
+                              choice == 9 || choice == 10));
 
     } while (true);
 }
@@ -390,18 +424,19 @@ void StayManagementMenu()
 
     do
     {
-        DisplayMenu("QUAN LY LUU TRU",
-                    {"1. Check-in",
-                     "2. Check-out",
-                     "3. Gia han luu tru",
-                     "4. Chuyen phong",
-                     "5. Them khach luu tru",
-                     "6. Cap nhat thong tin khach luu tru",
-                     "7. Xem chi tiet luu tru",
-                     "8. Tim kiem luu tru",
-                     "9. Hien thi danh sach khach dang luu tru",
-                     "10. Xem lich su luu tru",
-                     "0. Quay lai"});
+        const char *options[] = {
+            "1. Check-in",
+            "2. Check-out",
+            "3. Gia han luu tru",
+            "4. Chuyen phong",
+            "5. Them khach luu tru",
+            "6. Cap nhat thong tin khach luu tru",
+            "7. Xem chi tiet luu tru",
+            "8. Tim kiem luu tru",
+            "9. Hien thi danh sach khach dang luu tru",
+            "10. Xem lich su luu tru",
+            "0. Quay lai"};
+        DisplayMenu("QUAN LY LUU TRU", options, sizeof(options) / sizeof(options[0]));
 
         choice = ReadMenuChoice();
 
@@ -452,8 +487,9 @@ void StayManagementMenu()
 
         default:
             cout << "\n  Lua chon khong ton tai!";
-            system("pause");
         }
+        if (choice != 0)
+            FinishMenuAction(choice != -1 && choice >= 1 && choice <= 6);
 
     } while (true);
 }
@@ -546,17 +582,18 @@ void InvoiceAndPaymentMenu()
 
     do
     {
-        DisplayMenu("HOA DON VA THANH TOAN",
-                    {"1. Tao hoa don",
-                     "2. Xem chi tiet hoa don",
-                     "3. Tim kiem hoa don",
-                     "4. Hien thi danh sach hoa don",
-                     "5. Cap nhat hoa don",
-                     "6. Ghi nhan thanh toan",
-                     "7. Xem lich su thanh toan",
-                     "8. Hoan tien",
-                     "9. Xem chi tiet giao dich thanh toan",
-                     "0. Quay lai"});
+        const char *options[] = {
+            "1. Tao hoa don",
+            "2. Xem chi tiet hoa don",
+            "3. Tim kiem hoa don",
+            "4. Hien thi danh sach hoa don",
+            "5. Cap nhat hoa don",
+            "6. Ghi nhan thanh toan",
+            "7. Xem lich su thanh toan",
+            "8. Hoan tien",
+            "9. Xem chi tiet giao dich thanh toan",
+            "0. Quay lai"};
+        DisplayMenu("HOA DON VA THANH TOAN", options, sizeof(options) / sizeof(options[0]));
 
         choice = ReadMenuChoice();
 
@@ -603,8 +640,10 @@ void InvoiceAndPaymentMenu()
 
         default:
             cout << "\n  Lua chon khong ton tai!";
-            system("pause");
         }
+        if (choice != 0)
+            FinishMenuAction(choice != -1 &&
+                             (choice == 1 || choice == 5 || choice == 6 || choice == 8));
 
     } while (true);
 }
@@ -619,18 +658,19 @@ void MaintenanceManagementMenu()
 
     do
     {
-        DisplayMenu("VE SINH VA BAO TRI",
-                    {"1. Tao yeu cau ve sinh",
-                     "2. Cap nhat trang thai ve sinh",
-                     "3. Xem danh sach phong can ve sinh",
-                     "4. Xem lich su ve sinh",
-                     "5. Tao yeu cau bao tri",
-                     "6. Cap nhat tien do bao tri",
-                     "7. Xem chi tiet yeu cau bao tri",
-                     "8. Xem danh sach phong dang bao tri",
-                     "9. Xem lich su bao tri",
-                     "10. Huy yeu cau bao tri",
-                     "0. Quay lai"});
+        const char *options[] = {
+            "1. Tao yeu cau ve sinh",
+            "2. Cap nhat trang thai ve sinh",
+            "3. Xem danh sach phong can ve sinh",
+            "4. Xem lich su ve sinh",
+            "5. Tao yeu cau bao tri",
+            "6. Cap nhat tien do bao tri",
+            "7. Xem chi tiet yeu cau bao tri",
+            "8. Xem danh sach phong dang bao tri",
+            "9. Xem lich su bao tri",
+            "10. Huy yeu cau bao tri",
+            "0. Quay lai"};
+        DisplayMenu("VE SINH VA BAO TRI", options, sizeof(options) / sizeof(options[0]));
 
         choice = ReadMenuChoice();
 
@@ -681,8 +721,9 @@ void MaintenanceManagementMenu()
 
         default:
             cout << "\n  Lua chon khong ton tai!";
-            system("pause");
         }
+        if (choice != 0)
+            FinishMenuAction(false);
 
     } while (true);
 }
@@ -697,16 +738,17 @@ void StatisticsAndReportsMenu()
 
     do
     {
-        DisplayMenu("THONG KE VA BAO CAO",
-                    {"1. Thong ke doanh thu",
-                     "2. Thong ke cong suat phong",
-                     "3. Thong ke luot dat phong",
-                     "4. Thong ke luot luu tru",
-                     "5. Thong ke dich vu",
-                     "6. Thong ke tinh hinh huy dat phong",
-                     "7. Thong ke tinh hinh su dung phong",
-                     "8. Bao cao tong hop hoat dong khach san",
-                     "0. Quay lai"});
+        const char *options[] = {
+            "1. Thong ke doanh thu",
+            "2. Thong ke cong suat phong",
+            "3. Thong ke luot dat phong",
+            "4. Thong ke luot luu tru",
+            "5. Thong ke dich vu",
+            "6. Thong ke tinh hinh huy dat phong",
+            "7. Thong ke tinh hinh su dung phong",
+            "8. Bao cao tong hop hoat dong khach san",
+            "0. Quay lai"};
+        DisplayMenu("THONG KE VA BAO CAO", options, sizeof(options) / sizeof(options[0]));
 
         choice = ReadMenuChoice();
 
@@ -749,8 +791,9 @@ void StatisticsAndReportsMenu()
 
         default:
             cout << "\n  Lua chon khong ton tai!";
-            system("pause");
         }
+        if (choice != 0)
+            FinishMenuAction(false);
 
     } while (true);
 }
@@ -765,16 +808,17 @@ void RoomTypeManagementMenu()
 
     do
     {
-        DisplayMenu("QUAN LY LOAI PHONG",
-                    {"1. Them loai phong",
-                     "2. Cap nhat thong tin loai phong",
-                     "3. Xoa / Ngung kinh doanh loai phong",
-                     "4. Tim kiem loai phong",
-                     "5. Hien thi danh sach loai phong",
-                     "6. Xem chi tiet loai phong",
-                     "7. Xem cac phong thuoc loai phong",
-                     "8. Xem bang gia loai phong",
-                     "0. Quay lai"});
+        const char *options[] = {
+            "1. Them loai phong",
+            "2. Cap nhat thong tin loai phong",
+            "3. Xoa / Ngung kinh doanh loai phong",
+            "4. Tim kiem loai phong",
+            "5. Hien thi danh sach loai phong",
+            "6. Xem chi tiet loai phong",
+            "7. Xem cac phong thuoc loai phong",
+            "8. Xem bang gia loai phong",
+            "0. Quay lai"};
+        DisplayMenu("QUAN LY LOAI PHONG", options, sizeof(options) / sizeof(options[0]));
 
         choice = ReadMenuChoice();
 
@@ -817,14 +861,15 @@ void RoomTypeManagementMenu()
 
         default:
             cout << "\n  Lua chon khong ton tai!";
-            system("pause");
         }
+        if (choice != 0)
+            FinishMenuAction(choice != -1 && choice >= 1 && choice <= 3);
 
     } while (true);
 }
 
 // ============================================================
-//                  10. HANG DOI DAT PHONG VIP
+//          HANG DOI VIP (MENU CON CUA DAT PHONG)
 // ============================================================
 
 void VIPBookingQueueMenu()
@@ -833,13 +878,14 @@ void VIPBookingQueueMenu()
 
     do
     {
-        DisplayMenu("HANG DOI DAT PHONG VIP",
-                    {"1. Them yeu cau vao hang doi",
-                     "2. Hien thi danh sach hang doi",
-                     "3. Xu ly yeu cau uu tien cao nhat",
-                     "4. Huy yeu cau trong hang doi",
-                     "5. Xem thong tin yeu cau tiep theo",
-                     "0. Quay lai"});
+        const char *options[] = {
+            "1. Them yeu cau vao hang doi",
+            "2. Hien thi danh sach hang doi",
+            "3. Xu ly yeu cau uu tien cao nhat",
+            "4. Huy yeu cau trong hang doi",
+            "5. Xem thong tin yeu cau tiep theo",
+            "0. Quay lai"};
+        DisplayMenu("HANG DOI DAT PHONG VIP", options, sizeof(options) / sizeof(options[0]));
 
         choice = ReadMenuChoice();
 
@@ -870,8 +916,10 @@ void VIPBookingQueueMenu()
 
         default:
             cout << "\n  Lua chon khong ton tai!";
-            system("pause");
         }
+        if (choice != 0)
+            FinishMenuAction(choice != -1 &&
+                             (choice == 1 || choice == 3 || choice == 4));
 
     } while (true);
 }

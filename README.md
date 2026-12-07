@@ -2,7 +2,7 @@
 
 Dự án xây dựng ứng dụng quản lý khách sạn chạy trên console bằng C++17. Các nghiệp vụ được chia thành những module độc lập như khách hàng, phòng, đặt phòng, lưu trú, hóa đơn và bảo trì. README này mô tả cấu trúc và trạng thái hiện tại để các thành viên có thể cùng triển khai.
 
-> **Tình trạng hiện tại:** các menu và khai báo hàm đã tạo khung cho nhiều nghiệp vụ, nhưng phần lớn hàm trong `src/` mới chứa mô tả các bước dự kiến hoặc còn để trống. Các cấu trúc dữ liệu nghiệp vụ (ngoài `Customer`) cũng đang là TODO; các file trong `data/` hiện rỗng. Vì vậy, không nên xem các nghiệp vụ hoặc lưu trữ dữ liệu là đã hoàn thiện.
+> **Tình trạng hiện tại:** Các module khách hàng, loại phòng, phòng, booking, lưu trú, hóa đơn/thanh toán và hàng đợi booking VIP đã có luồng nghiệp vụ và hỗ trợ nạp/lưu dữ liệu. Services, undo, vệ sinh, bảo trì và thống kê nằm ngoài phạm vi triển khai hiện tại. Các file `data/` có thể rỗng lúc bắt đầu; cần tạo loại phòng, phòng và khách hàng trước khi tạo booking.
 
 ## Mục lục
 
@@ -21,8 +21,11 @@ DSA_project/
 ├── README.md
 ├── data/                       # Các file dữ liệu dạng text, hiện đang rỗng
 ├── include/
+│   ├── DSA/
+│   │   └── Structure/          # Cấu trúc dữ liệu tự cài đặt
 │   ├── data/
 │   │   ├── SharedData.hpp      # Kiểu dữ liệu và trạng thái dùng chung
+│   │   ├── ManagementHelpers.hpp # Nhập liệu, ngày và tiện ích nghiệp vụ dùng chung
 │   │   └── Storage.hpp         # Giao diện nạp/lưu dữ liệu
 │   ├── function/               # Khai báo hàm của từng module nghiệp vụ
 │   └── ui/
@@ -30,7 +33,7 @@ DSA_project/
 └── src/
     ├── main.cpp                # Khởi tạo dữ liệu, nạp/lưu, gọi menu chính
     ├── menu.cpp                # Menu chính và các menu con
-    ├── Storage.cpp             # Cài đặt lớp lưu trữ (hiện còn stub)
+    ├── Storage.cpp             # Nạp/lưu dữ liệu nghiệp vụ đang hỗ trợ
     └── *.cpp                   # Cài đặt các module nghiệp vụ
 ```
 
@@ -42,17 +45,49 @@ DSA_project/
 | `rooms.txt` | Phòng |
 | `room_types.txt` | Loại phòng |
 | `bookings.txt` | Đặt phòng |
-| `stays.txt` | Lượt lưu trú |
+| `stays.txt` | Lượt lưu trú và danh sách khách |
 | `invoices.txt` | Hóa đơn |
-| `payments.txt` | Thanh toán |
+| `payments.txt` | Thanh toán và hoàn tiền |
+| `vip_booking_requests.txt` | Yêu cầu đặt phòng VIP |
 | `services.txt` | Dịch vụ |
 | `service_usages.txt` | Lượt sử dụng dịch vụ |
 | `cleaning_requests.txt` | Yêu cầu vệ sinh |
 | `maintenance_requests.txt` | Yêu cầu bảo trì |
-| `vip_booking_requests.txt` | Yêu cầu đặt phòng VIP |
 | `operation_history.txt` | Lịch sử thao tác dự kiến |
 
-Định dạng từng dòng, quy tắc phân tách trường, xử lý dữ liệu lỗi và chính sách ghi file cần được thống nhất khi triển khai lớp lưu trữ. Không tự ý đổi định dạng file khi chưa cập nhật các module liên quan.
+Các file khách hàng, loại phòng, phòng, booking, lưu trú, hóa đơn, thanh toán và yêu cầu VIP được nạp/lưu. Mỗi record nằm trên một dòng; chuỗi được ghi bằng `std::quoted` (hỗ trợ khoảng trắng và dấu nháy), các trường phân tách bằng khoảng trắng. Cờ hoạt động là trường cuối tùy chọn đối với dữ liệu khách hàng, phòng và loại phòng; nếu thiếu, giá trị mặc định là đang hoạt động để tương thích dữ liệu cũ. Dữ liệu sai định dạng, ID trùng, ngày không hợp lệ hoặc tham chiếu không tồn tại sẽ làm quá trình nạp báo lỗi.
+
+Các file services, cleaning, maintenance và operation history chưa được nạp/lưu bởi `Storage`.
+
+Thứ tự trường của các record được hỗ trợ:
+
+| File | Các trường theo thứ tự |
+|---|---|
+| `customers.txt` | ID, họ tên, điện thoại, email, địa chỉ, số định danh, active (0/1; tùy chọn) |
+| `room_types.txt` | ID, tên, sức chứa, giá cơ bản/đêm, mô tả, active (0/1; tùy chọn) |
+| `rooms.txt` | tầng, số phòng, ID loại phòng, sức chứa, giá riêng/đêm, trạng thái, mô tả, active (0/1; tùy chọn) |
+| `bookings.txt` | ID, ID khách, tầng, số phòng, ngày đặt, ngày nhận, ngày trả, số khách, giá/đêm, tổng giá, tiền cọc, trạng thái, lý do hủy |
+| `stays.txt` | ID, ID booking, ID khách chính, tầng, số phòng, ngày check-in thực tế, ngày check-out thực tế (có thể rỗng), trạng thái, số lượng khách lưu trú, các ID khách |
+| `invoices.txt` | ID, ID stay, ID khách, ngày phát hành, ngày đến hạn, tiền phòng, tiền dịch vụ, giảm giá, thuế/phụ thu, tổng tiền, trạng thái |
+| `payments.txt` | ID, ID hóa đơn, số tiền, ngày giao dịch, phương thức, mã tham chiếu, loại (`Charge`/`Refund`), ID giao dịch gốc (đối với hoàn tiền), lý do |
+| `vip_booking_requests.txt` | ID, ID khách, tầng, số phòng (0/0 nếu bất kỳ phòng nào), ngày yêu cầu, ngày nhận, ngày trả, số khách, mức ưu tiên, yêu cầu đặc biệt, trạng thái, người duyệt, ghi chú xử lý |
+
+### Booking Management
+
+- Booking dùng `structure::AvlTree<Booking>` và được sắp xếp/tìm theo `Booking.ID`. Phòng dùng `structure::AvlTree<Room>`, sắp theo `(Floor, RoomNumber)`; cặp này là định danh phòng.
+- Khách hàng, loại phòng và các danh sách còn lại trong `SharedData` dùng `structure::SingleLinkedList`. Menu dùng mảng ký tự cố định. Không dùng container STL để lưu dữ liệu nghiệp vụ.
+- Mỗi booking tương ứng với một phòng. Trạng thái gồm `Pending`, `Confirmed`, `Cancelled`, `NoShow` và `Completed`.
+- Khoảng lưu trú dùng quy ước `[check-in, check-out)`. Phòng bị trùng lịch khi `checkInMoi < checkOutCu && checkInCu < checkOutMoi`; booking đang `Pending` hoặc `Confirmed` giữ phòng.
+- Phòng ngừng khai thác, loại phòng ngừng kinh doanh, hoặc phòng ở trạng thái `Cleaning`/`Maintenance` không được chọn. Booking tạo mới có trạng thái `Pending`; xác nhận lại kiểm tra khả dụng, bao gồm cả lưu trú đang hoạt động.
+- Tiền đặt cọc được lưu dưới dạng tổng tiền đã nhận trên booking, không tự động tạo giao dịch thanh toán hay tự động hoàn/khấu trừ khi hủy hoặc no-show.
+- Định dạng `bookings.txt`: mã booking, mã khách, tầng, số phòng, ngày tạo, ngày nhận, ngày trả, số khách, giá/đêm, tổng giá, tổng tiền cọc, trạng thái, lý do hủy. Chuỗi dùng `std::quoted`.
+
+### Các nghiệp vụ khác trong phạm vi
+
+- Khách hàng và loại phòng hỗ trợ thêm, sửa, ngừng hoạt động, tìm kiếm, danh sách và lịch sử phù hợp. Phòng được định danh bằng cặp `(tầng, số phòng)` và có kiểm tra khả dụng theo khoảng ngày.
+- Lưu trú hỗ trợ check-in/check-out, gia hạn, chuyển phòng, quản lý khách lưu trú và xem lịch sử. Check-out tạo hóa đơn tiền phòng; hóa đơn có thể được xem, cập nhật trước khi thanh toán, nhận thanh toán và hoàn tiền.
+- Hàng đợi VIP sắp xếp theo mức ưu tiên từ 1 (cao nhất), sau đó theo thời điểm gửi và mã yêu cầu. Duyệt yêu cầu tạo booking đã xác nhận nếu tìm được phòng phù hợp.
+- Các loại file dữ liệu trong phạm vi được nạp và lưu bởi `Storage`; các file ngoài phạm vi được giữ nguyên và không được chỉnh sửa bởi chương trình.
 
 ## Các module nghiệp vụ
 
@@ -71,16 +106,17 @@ Các header trong `include/function/` là giao diện dự kiến; mỗi module 
 | Thống kê và báo cáo | `StatisticsAndReports.hpp` | Báo cáo doanh thu, công suất phòng, đặt phòng, lưu trú và vận hành |
 | Hàng đợi VIP | `VIPBookingQueue.hpp` | Tiếp nhận, xem, xử lý ưu tiên và hủy yêu cầu đặt phòng VIP |
 
-Các lựa chọn menu hiện được nối từ menu chính gồm khách hàng, phòng, đặt phòng, lưu trú, hóa đơn/thanh toán, vệ sinh/bảo trì và loại phòng. Menu dịch vụ và thống kê đang bị comment khỏi luồng chọn chính; menu hàng đợi VIP có hàm nhưng chưa được nối vào menu chính.
+Các lựa chọn menu hiện được nối từ menu chính gồm khách hàng, phòng, đặt phòng, lưu trú, hóa đơn/thanh toán, vệ sinh/bảo trì và loại phòng. Hàng đợi VIP là menu con của quản lý đặt phòng. Services và thống kê đang bị comment khỏi luồng chọn chính; vệ sinh/bảo trì hiện ngoài phạm vi triển khai.
 
 ## Luồng chương trình và dữ liệu
 
 1. `src/main.cpp` lấy đối tượng dùng chung qua `hotel::data::GetSharedData()`.
-2. `hotel::storage::Storage::Load()` được gọi trước khi hiển thị menu. Nếu nạp thất bại, chương trình in lỗi và kết thúc.
+2. `hotel::storage::Storage::Load()` nạp các tập dữ liệu được hỗ trợ và xác thực tham chiếu trước khi hiển thị menu. Nếu nạp thất bại, chương trình in lỗi và kết thúc.
 3. `MainMenu()` điều hướng đến các menu con và hàm nghiệp vụ.
-4. Khi thoát menu, `Storage::Save()` được gọi để lưu dữ liệu; lỗi lưu được in ra và chương trình trả mã lỗi.
+4. Sau mỗi thao tác có thể thay đổi dữ liệu, menu gọi `Storage::Save()` để lưu ngay các tập dữ liệu trong phạm vi. Nếu lưu thất bại, lỗi được hiển thị trước khi tiếp tục. Chương trình vẫn lưu thêm một lần khi thoát bình thường.
+5. Sau mỗi thao tác menu, chương trình dừng màn hình để người dùng đọc kết quả trước khi menu được vẽ lại.
 
-`SharedData` là nơi tập hợp các danh sách để các module làm việc trên cùng một trạng thái trong bộ nhớ. Các kiểu nghiệp vụ được định nghĩa tại `include/data/SharedData.hpp`; hiện chỉ `Customer` có các trường cụ thể, phần lớn kiểu còn lại chưa được mô hình hóa. `Storage` khai báo đọc/ghi cho một số danh sách, nhưng các hàm trong `src/Storage.cpp` hiện chưa có phần xử lý.
+`SharedData` là nơi tập hợp dữ liệu dùng chung trong bộ nhớ. Các alias container dùng cấu trúc tự cài đặt trong `include/DSA/Structure/`; Booking và Room dùng AVL để tra cứu theo khóa, danh sách dữ liệu dùng linked list. Không dùng container STL để lưu dữ liệu nghiệp vụ.
 
 ## Công nghệ và biên dịch
 
@@ -96,18 +132,16 @@ cmake -S . -B build
 cmake --build build
 ```
 
-**Lưu ý về trạng thái build của worktree hiện tại:** `CMakeLists.txt` đang liệt kê `src/UndoOperation.cpp`, nhưng file đó không có trong cây source hiện tại. CMake có thể dừng ở bước cấu hình cho đến khi nhóm thống nhất cập nhật danh sách source hoặc khôi phục module tương ứng. Sau khi build thành công, có thể chạy `build/DSA_project.exe` trên Windows.
+Sau khi build thành công, có thể chạy `build/DSA_project.exe` trên Windows.
 
 Chưa thấy cấu hình test tự động trong dự án. Nên kiểm tra build sau mỗi thay đổi và kiểm thử thủ công các luồng menu liên quan.
 
 ## Trạng thái và lưu ý khi phát triển
 
-- Các hàm nghiệp vụ hiện chủ yếu là khung mô tả quy trình, chưa thực hiện nhập liệu, kiểm tra điều kiện, cập nhật trạng thái hay tính toán.
-- `VIPBookingQueue.cpp` có các hàm rỗng.
-- `Storage.cpp` có các hàm nạp/lưu chưa cài đặt. Các file `data/*.txt` đều đang rỗng; chức năng lưu dữ liệu qua các file chưa sẵn sàng.
+- Các module trong phạm vi đã được triển khai; services, undo, vệ sinh, bảo trì và thống kê được loại trừ.
+- `Storage.cpp` chỉ nạp/lưu các tập dữ liệu trong phạm vi. Các file của chức năng bị loại trừ không bị ghi đè.
+- `Storage` kiểm tra tham chiếu giữa các tập dữ liệu, sức chứa booking, tính hợp lệ của các lượt lưu trú và quan hệ giữa giao dịch hoàn tiền với thanh toán gốc.
 - Một số danh sách đã có trong `SharedData`, nhưng `Service`, `ServiceUsage` và các alias tương ứng chưa được đưa vào trạng thái dùng chung.
-- Cần thống nhất mô hình ID, trạng thái nghiệp vụ, định dạng ngày/giờ, quy tắc giá và định dạng lưu trữ trước khi nhiều module phụ thuộc vào chúng.
-- Build có thể phát sinh cảnh báo do các hàm stub chưa trả kết quả; cảnh báo hoặc lỗi build không nên được che bằng giá trị trả về giả.
 
 ## Quy ước phối hợp
 
