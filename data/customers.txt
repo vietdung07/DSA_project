@@ -1,3 +1,5 @@
-"C-20261207-0001" "f" "f" "0" "0" "0" 1
-"C-20261207-0002" "Nguyen Ba Viet Dung" "0947738329" "dung2007mp@gmail.com" "hanoi" "036207005147" 1
-"C-20261207-0003" "ndsfsd" "00000" "dfas@fff" "sdfsda" "036207" 1
+"C001" "Nguyen An" "0900000001" "an@example.test" "Ha Noi" "TEST-ID-001" 1
+"C002" "Tran Binh" "0900000002" "binh@example.test" "Da Nang" "TEST-ID-002" 1
+"C003" "Le Chi" "0900000003" "chi@example.test" "Hue" "TEST-ID-003" 1
+"C004" "Dung Updated" "0900000004" "dung@example.test" "Can Tho" "TEST-ID-004" 1
+"C-20261210-0001" "Test Guest" "0900000001" "guest@example.test" "Test Address" "ID-NEW-01" 0

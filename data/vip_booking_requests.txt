@@ -1,1 +1,2 @@
-"VIP-2026-12-07-1" "C-20261207-0002" 1 101 "2026-12-07" "2026-12-31" "2027-05-31" 10 1 "sdgfs" Pending "" "Chua co phong phu hop; yeu cau van duoc giu trong hang doi."
+"VIP-TEST-01" "C003" 0 0 "2026-12-10" "2026-12-20" "2026-12-22" 2 1 "Quiet room, high floor" Pending "" ""
+"VIP-2026-12-10-1" "C004" 1 102 "2026-12-10" "2026-12-20" "2026-12-22" 2 1 "Test VIP" Approved "Operator" "Da tao booking BK-20261210-0003"
