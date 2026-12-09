@@ -97,6 +97,20 @@ namespace
         return status == BookingStatus::Pending || status == BookingStatus::Confirmed;
     }
 
+    std::string StayReservedUntil(const SharedData &data, const hotel::data::Stay &stay)
+    {
+        if (!stay.ActualCheckOut.empty())
+            return stay.ActualCheckOut;
+        Booking probe;
+        probe.ID = stay.BookingID;
+        const Booking *booking = data.bookings.find(probe);
+        std::string reservedUntil = booking ? booking->CheckOutDate : hotel::management::Today();
+        const std::string today = hotel::management::Today();
+        if (reservedUntil < today)
+            reservedUntil = today;
+        return reservedUntil;
+    }
+
     bool Available(const SharedData &data, const Room &room, const VIPBookingRequest &request)
     {
         if (!room.Active || room.Capacity < request.NumberOfGuests ||
@@ -116,7 +130,7 @@ namespace
         {
             if (stay.Status == hotel::StayStatus::Active &&
                 stay.Room.Floor == room.Floor && stay.Room.RoomNumber == room.RoomNumber &&
-                request.CheckInDate < (stay.ActualCheckOut.empty() ? request.CheckOutDate : stay.ActualCheckOut) &&
+                request.CheckInDate < StayReservedUntil(data, stay) &&
                 stay.ActualCheckIn < request.CheckOutDate)
                 conflict = true;
         });
@@ -299,6 +313,14 @@ void ProcessHighestPriorityRequest()
         VIPBookingRequest *request = FindRequest(data, entry.ID);
         if (!request || request->Status != VIPRequestStatus::Pending)
             continue;
+        const std::string today = hotel::management::Today();
+        if (request->CheckInDate < today || request->CheckOutDate <= today)
+        {
+            request->Status = VIPRequestStatus::Rejected;
+            request->ProcessingNote = "Yeu cau VIP da het han; khong tao booking qua ngay.";
+            std::cout << "Tu choi yeu cau VIP " << request->ID << " da het han.\n";
+            continue;
+        }
         const Customer *customer = FindCustomer(data, request->CustomerID);
         if (!customer || !customer->Active)
         {

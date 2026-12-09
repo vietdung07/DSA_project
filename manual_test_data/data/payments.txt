@@ -1,0 +1,1 @@
+"PAY-HIST-01" "INV-HIST-01" 1000000 "2026-12-03" "Bank transfer" "TX-HIST-01" Charge "" ""

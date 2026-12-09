@@ -79,13 +79,13 @@ Thứ tự trường của các record được hỗ trợ:
 - Mỗi booking tương ứng với một phòng. Trạng thái gồm `Pending`, `Confirmed`, `Cancelled`, `NoShow` và `Completed`.
 - Khoảng lưu trú dùng quy ước `[check-in, check-out)`. Phòng bị trùng lịch khi `checkInMoi < checkOutCu && checkInCu < checkOutMoi`; booking đang `Pending` hoặc `Confirmed` giữ phòng.
 - Phòng ngừng khai thác, loại phòng ngừng kinh doanh, hoặc phòng ở trạng thái `Cleaning`/`Maintenance` không được chọn. Booking tạo mới có trạng thái `Pending`; xác nhận lại kiểm tra khả dụng, bao gồm cả lưu trú đang hoạt động.
-- Tiền đặt cọc được lưu dưới dạng tổng tiền đã nhận trên booking, không tự động tạo giao dịch thanh toán hay tự động hoàn/khấu trừ khi hủy hoặc no-show.
+- Tiền đặt cọc được lưu trên booking; khi check-out, hệ thống ghi nhận khoản cọc vào sổ thanh toán của hóa đơn (và ghi nhận hoàn phần dư nếu cọc cao hơn hóa đơn). Check-in và check-out cùng ngày được tính tối thiểu một đêm. Hủy booking/no-show không tự động hoàn cọc.
 - Định dạng `bookings.txt`: mã booking, mã khách, tầng, số phòng, ngày tạo, ngày nhận, ngày trả, số khách, giá/đêm, tổng giá, tổng tiền cọc, trạng thái, lý do hủy. Chuỗi dùng `std::quoted`.
 
 ### Các nghiệp vụ khác trong phạm vi
 
 - Khách hàng và loại phòng hỗ trợ thêm, sửa, ngừng hoạt động, tìm kiếm, danh sách và lịch sử phù hợp. Phòng được định danh bằng cặp `(tầng, số phòng)` và có kiểm tra khả dụng theo khoảng ngày.
-- Lưu trú hỗ trợ check-in/check-out, gia hạn, chuyển phòng, quản lý khách lưu trú và xem lịch sử. Check-out tạo hóa đơn tiền phòng; hóa đơn có thể được xem, cập nhật trước khi thanh toán, nhận thanh toán và hoàn tiền.
+- Lưu trú hỗ trợ check-in/check-out, gia hạn, chuyển phòng, quản lý khách lưu trú và xem lịch sử. Check-out tạo hóa đơn tiền phòng và ghi nhận tiền cọc trong sổ giao dịch; hóa đơn có thể được xem, cập nhật trước khi thanh toán, nhận thanh toán và hoàn tiền.
 - Hàng đợi VIP sắp xếp theo mức ưu tiên từ 1 (cao nhất), sau đó theo thời điểm gửi và mã yêu cầu. Duyệt yêu cầu tạo booking đã xác nhận nếu tìm được phòng phù hợp.
 - Các loại file dữ liệu trong phạm vi được nạp và lưu bởi `Storage`; các file ngoài phạm vi được giữ nguyên và không được chỉnh sửa bởi chương trình.
 

@@ -1,0 +1,6 @@
+1 101 "RT-ST" 2 0 Available "Historical booking and stay" 1
+1 102 "RT-ST" 2 0 Available "Check-in today" 1
+1 103 "RT-DX" 3 0 Occupied "Active overstay" 1
+1 104 "RT-DX" 3 0 Available "Available transfer destination" 1
+2 201 "RT-ST" 2 0 Available "Confirmed booking for no-show test" 1
+2 202 "RT-ST" 2 0 Available "Pending booking" 1

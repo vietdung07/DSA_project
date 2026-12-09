@@ -1,0 +1,1 @@
+"VIP-TEST-01" "C003" 0 0 "2026-12-10" "2026-12-20" "2026-12-22" 2 1 "Quiet room, high floor" Pending "" ""

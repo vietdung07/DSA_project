@@ -26,10 +26,9 @@ namespace
     {
         Invoice *result = nullptr;
         data.invoices.traverse([&](Invoice &invoice)
-        {
+                               {
             if (invoice.ID == id)
-                result = &invoice;
-        });
+                result = &invoice; });
         return result;
     }
 
@@ -37,10 +36,9 @@ namespace
     {
         const Invoice *result = nullptr;
         data.invoices.traverse([&](const Invoice &invoice)
-        {
+                               {
             if (invoice.ID == id)
-                result = &invoice;
-        });
+                result = &invoice; });
         return result;
     }
 
@@ -48,10 +46,9 @@ namespace
     {
         Payment *result = nullptr;
         data.payments.traverse([&](Payment &payment)
-        {
+                               {
             if (payment.ID == id)
-                result = &payment;
-        });
+                result = &payment; });
         return result;
     }
 
@@ -59,14 +56,13 @@ namespace
     {
         const Stay *result = nullptr;
         data.stays.traverse([&](const Stay &stay)
-        {
+                            {
             if (stay.ID == id)
-                result = &stay;
-        });
+                result = &stay; });
         return result;
     }
 
-    const Booking *FindBooking(const SharedData &data, const std::string &id)
+    Booking *FindBooking(SharedData &data, const std::string &id)
     {
         Booking probe;
         probe.ID = id;
@@ -77,10 +73,9 @@ namespace
     {
         const Customer *result = nullptr;
         data.customers.traverse([&](const Customer &customer)
-        {
+                                {
             if (customer.ID == identifier || customer.IdentityNumber == identifier)
-                result = &customer;
-        });
+                result = &customer; });
         return result;
     }
 
@@ -107,10 +102,9 @@ namespace
             candidate << "PAY-" << datePart << '-' << std::setfill('0') << std::setw(4) << sequence;
             bool exists = false;
             data.payments.traverse([&](const Payment &payment)
-            {
+                                   {
                 if (payment.ID == candidate.str())
-                    exists = true;
-            });
+                    exists = true; });
             if (!exists)
                 return candidate.str();
         }
@@ -120,10 +114,9 @@ namespace
     {
         double balance = 0.0;
         data.payments.traverse([&](const Payment &payment)
-        {
+                               {
             if (payment.InvoiceID == invoiceID)
-                balance += payment.Type == PaymentType::Charge ? payment.Amount : -payment.Amount;
-        });
+                balance += payment.Type == PaymentType::Charge ? payment.Amount : -payment.Amount; });
         return balance;
     }
 
@@ -131,10 +124,9 @@ namespace
     {
         double refunded = 0.0;
         data.payments.traverse([&](const Payment &payment)
-        {
+                               {
             if (payment.Type == PaymentType::Refund && payment.RelatedPaymentID == paymentID)
-                refunded += payment.Amount;
-        });
+                refunded += payment.Amount; });
         return refunded;
     }
 
@@ -147,6 +139,8 @@ namespace
     {
         if (invoice.Status == InvoiceStatus::Cancelled)
             return InvoiceStatus::Cancelled;
+        if (invoice.TotalAmount <= 0.005)
+            return InvoiceStatus::Paid;
         const double paid = PaidAmount(data, invoice.ID);
         if (paid <= 0.005)
             return InvoiceStatus::Unpaid;
@@ -204,7 +198,8 @@ namespace
             std::cout << " | giao dich goc " << payment.RelatedPaymentID;
         if (!payment.Reason.empty())
             std::cout << " | ly do " << payment.Reason;
-        std::cout << '\n' << std::defaultfloat;
+        std::cout << '\n'
+                  << std::defaultfloat;
     }
 
     bool InvoiceMatches(const SharedData &data, const Invoice &invoice, const std::string &query)
@@ -214,8 +209,7 @@ namespace
                << invoice.IssueDate << ' ' << invoice.DueDate << ' ' << InvoiceStatusName(CalculateStatus(data, invoice));
         if (const Customer *customer = FindCustomer(data, invoice.CustomerID))
             fields << ' ' << customer->FullName << ' ' << customer->IdentityNumber;
-        return hotel::management::Lowercase(fields.str()).find(
-                   hotel::management::Lowercase(query)) != std::string::npos;
+        return hotel::management::Lowercase(fields.str()).find(hotel::management::Lowercase(query)) != std::string::npos;
     }
 }
 
@@ -238,16 +232,15 @@ void CreateInvoice()
     }
     bool existing = false;
     data.invoices.traverse([&](const Invoice &invoice)
-    {
+                           {
         if (invoice.StayID == stayID && invoice.Status != InvoiceStatus::Cancelled)
-            existing = true;
-    });
+            existing = true; });
     if (existing)
     {
         std::cout << "Stay da co hoa don; khong tao trung lap.\n";
         return;
     }
-    const Booking *booking = FindBooking(data, stay->BookingID);
+    Booking *const booking = FindBooking(data, stay->BookingID);
     if (!booking)
     {
         std::cout << "Khong tim thay booking lien quan.\n";
@@ -280,6 +273,8 @@ void CreateInvoice()
         std::cout << "Tong hoa don vuot gioi han tinh toan.\n";
         return;
     }
+    if (invoice.TotalAmount <= 0.005)
+        invoice.Status = InvoiceStatus::Paid;
     PrintInvoice(data, invoice);
     bool confirmed = false;
     if (!hotel::management::ReadConfirmation("Tao hoa don?", confirmed) || !confirmed)
@@ -302,10 +297,9 @@ void ViewInvoiceDetails()
     }
     PrintInvoice(data, *invoice);
     data.payments.traverse([&](const Payment &payment)
-    {
+                           {
         if (payment.InvoiceID == id)
-            PrintPayment(payment);
-    });
+            PrintPayment(payment); });
 }
 
 void SearchInvoice()
@@ -317,14 +311,13 @@ void SearchInvoice()
         return;
     bool found = false;
     data.invoices.traverse([&](const Invoice &invoice)
-    {
+                           {
         if (InvoiceMatches(data, invoice, query))
         {
             std::cout << '\n';
             PrintInvoice(data, invoice);
             found = true;
-        }
-    });
+        } });
     if (!found)
         std::cout << "Khong tim thay hoa don.\n";
 }
@@ -341,14 +334,13 @@ void DisplayInvoiceList()
     }
     bool found = false;
     data.invoices.traverse([&](const Invoice &invoice)
-    {
+                           {
         const InvoiceStatus status = CalculateStatus(data, invoice);
         if (filter != 0 && static_cast<int>(status) != filter - 1)
             return;
         std::cout << '\n';
         PrintInvoice(data, invoice);
-        found = true;
-    });
+        found = true; });
     if (!found)
         std::cout << "Khong co hoa don phu hop.\n";
 }
@@ -388,7 +380,7 @@ void UpdateInvoice()
         std::cout << "Tong hoa don vuot gioi han tinh toan.\n";
         return;
     }
-    updated.Status = InvoiceStatus::Unpaid;
+    updated.Status = updated.TotalAmount <= 0.005 ? InvoiceStatus::Paid : InvoiceStatus::Unpaid;
     PrintInvoice(data, updated);
     bool confirmed = false;
     if (!hotel::management::ReadConfirmation("Luu dieu chinh?", confirmed) || !confirmed)
@@ -451,14 +443,13 @@ void ViewPaymentHistory()
     const Customer *customer = FindCustomer(data, query);
     bool found = false;
     data.payments.traverse([&](const Payment &payment)
-    {
+                           {
         const Invoice *invoice = FindInvoice(data, payment.InvoiceID);
         if (payment.InvoiceID == query || (customer && invoice && invoice->CustomerID == customer->ID))
         {
             PrintPayment(payment);
             found = true;
-        }
-    });
+        } });
     if (!found)
         std::cout << "Khong tim thay giao dich.\n";
 }
@@ -494,7 +485,8 @@ void RefundPayment()
     refund.RelatedPaymentID = original->ID;
     refund.PaymentDate = hotel::management::Today();
     std::cout << "So tien toi da co the hoan: " << std::fixed << std::setprecision(2)
-              << refundable << '\n' << std::defaultfloat;
+              << refundable << '\n'
+              << std::defaultfloat;
     if (!hotel::management::ReadNumber("So tien hoan: ", refund.Amount) ||
         refund.Amount <= 0.0 || refund.Amount > refundable + 0.005 ||
         !hotel::management::ReadText("Phuong thuc hoan: ", refund.PaymentMethod) ||
@@ -512,7 +504,8 @@ void RefundPayment()
     RefreshInvoiceStatus(data, *invoice);
     std::cout << "Da ghi nhan giao dich hoan " << refund.ID
               << ". So du hoa don hien tai: " << std::fixed << std::setprecision(2)
-              << InvoiceBalance(data, *invoice) << '\n' << std::defaultfloat;
+              << InvoiceBalance(data, *invoice) << '\n'
+              << std::defaultfloat;
 }
 
 void ViewPaymentTransactionDetails()
@@ -523,10 +516,9 @@ void ViewPaymentTransactionDetails()
         return;
     const Payment *payment = nullptr;
     data.payments.traverse([&](const Payment &item)
-    {
+                           {
         if (item.ID == id)
-            payment = &item;
-    });
+            payment = &item; });
     if (!payment)
     {
         std::cout << "Khong tim thay giao dich.\n";

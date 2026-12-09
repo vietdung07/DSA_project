@@ -180,6 +180,20 @@ namespace
         return checkIn < booking.CheckOutDate && booking.CheckInDate < checkOut;
     }
 
+    std::string StayReservedUntil(const SharedData &sharedData, const hotel::data::Stay &stay)
+    {
+        if (!stay.ActualCheckOut.empty())
+            return stay.ActualCheckOut;
+        Booking probe;
+        probe.ID = stay.BookingID;
+        const Booking *booking = sharedData.bookings.find(probe);
+        std::string reservedUntil = booking ? booking->CheckOutDate : Today();
+        const std::string today = Today();
+        if (reservedUntil < today)
+            reservedUntil = today;
+        return reservedUntil;
+    }
+
     const Customer *FindCustomer(const SharedData &sharedData, const std::string &identifier)
     {
         const Customer *result = nullptr;
@@ -255,10 +269,10 @@ namespace
                         hasConflict = true;
                 });
             sharedData.stays.traverse(
-                [&key, &checkIn, &checkOut, &hasConflict](const auto &stay)
+                [&sharedData, &key, &checkIn, &checkOut, &hasConflict](const auto &stay)
                 {
                     if (stay.Status == StayStatus::Active && stay.Room == key &&
-                        checkIn < (stay.ActualCheckOut.empty() ? checkOut : stay.ActualCheckOut) &&
+                        checkIn < StayReservedUntil(sharedData, stay) &&
                         stay.ActualCheckIn < checkOut)
                         hasConflict = true;
                 });

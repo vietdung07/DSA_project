@@ -275,7 +275,7 @@ void DeactivateCustomer()
     {
         if (booking.CustomerID == customer->ID &&
             (booking.Status == BookingStatus::Pending || booking.Status == BookingStatus::Confirmed) &&
-            booking.CheckOutDate > hotel::management::Today())
+            booking.CheckOutDate >= hotel::management::Today())
             futureBooking = true;
     });
     if (HasActiveStay(data, customer->ID) || futureBooking || HasOutstandingInvoice(data, customer->ID))

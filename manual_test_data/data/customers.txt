@@ -1,0 +1,4 @@
+"C001" "Nguyen An" "0900000001" "an@example.test" "Ha Noi" "TEST-ID-001" 1
+"C002" "Tran Binh" "0900000002" "binh@example.test" "Da Nang" "TEST-ID-002" 1
+"C003" "Le Chi" "0900000003" "chi@example.test" "Hue" "TEST-ID-003" 1
+"C004" "Pham Dung" "0900000004" "dung@example.test" "Can Tho" "TEST-ID-004" 1

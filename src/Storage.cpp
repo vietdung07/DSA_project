@@ -385,7 +385,10 @@ namespace hotel
             {
                 const data::Room *room = FindRoom(rooms, booking.Room);
                 if (!HasCustomer(customers, booking.CustomerID) || !room ||
-                    booking.NumberOfGuests > room->Capacity)
+                    ((booking.Status == BookingStatus::Pending ||
+                      booking.Status == BookingStatus::Confirmed) &&
+                     booking.CheckOutDate >= management::Today() &&
+                     booking.NumberOfGuests > room->Capacity))
                 {
                     error = "Booking " + booking.ID +
                             " tham chieu khong hop le hoac vuot suc chua phong.";
@@ -714,7 +717,7 @@ namespace hotel
                     stay.Room.Floor < 0 || stay.Room.RoomNumber < 1 ||
                     !management::IsValidDate(stay.ActualCheckIn) ||
                     !ValidDate(stay.ActualCheckOut) ||
-                    (!stay.ActualCheckOut.empty() && stay.ActualCheckOut <= stay.ActualCheckIn) ||
+                    (!stay.ActualCheckOut.empty() && stay.ActualCheckOut < stay.ActualCheckIn) ||
                     !ParseStayStatus(status, stay.Status) || guestCount == 0 || guestCount > 1000 ||
                     (stay.Status == StayStatus::Active && !stay.ActualCheckOut.empty()) ||
                     (stay.Status == StayStatus::Completed && stay.ActualCheckOut.empty()))

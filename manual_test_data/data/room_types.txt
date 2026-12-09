@@ -1,0 +1,2 @@
+"RT-ST" "Standard" 2 500000 "Standard room for up to two guests" 1
+"RT-DX" "Deluxe" 3 1000000 "Deluxe room for up to three guests" 1

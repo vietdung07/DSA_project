@@ -100,6 +100,20 @@ namespace
         return start < otherEnd && otherStart < end;
     }
 
+    std::string StayReservedUntil(const SharedData &data, const Stay &stay)
+    {
+        if (!stay.ActualCheckOut.empty())
+            return stay.ActualCheckOut;
+        Booking probe;
+        probe.ID = stay.BookingID;
+        const Booking *booking = data.bookings.find(probe);
+        std::string reservedUntil = booking ? booking->CheckOutDate : hotel::management::Today();
+        const std::string today = hotel::management::Today();
+        if (reservedUntil < today)
+            reservedUntil = today;
+        return reservedUntil;
+    }
+
     bool RoomIsAvailable(const SharedData &data, const Room &room,
                          const std::string &checkIn, const std::string &checkOut)
     {
@@ -116,8 +130,7 @@ namespace
         {
             if (stay.Status == StayStatus::Active && stay.Room.Floor == room.Floor &&
                 stay.Room.RoomNumber == room.RoomNumber &&
-                Overlap(checkIn, checkOut, stay.ActualCheckIn,
-                        stay.ActualCheckOut.empty() ? checkOut : stay.ActualCheckOut))
+                Overlap(checkIn, checkOut, stay.ActualCheckIn, StayReservedUntil(data, stay)))
                 conflict = true;
         });
         return !conflict;
@@ -153,7 +166,7 @@ namespace
         const std::string today = hotel::management::Today();
         data.bookings.inorder([&](const Booking &booking)
         {
-            if (booking.Room == key && BookingBlocks(booking.Status) && booking.CheckOutDate > today)
+            if (booking.Room == key && BookingBlocks(booking.Status) && booking.CheckOutDate >= today)
                 result = true;
         });
         return result;
@@ -267,7 +280,7 @@ void UpdateRoom()
         {
             if (booking.Room == key && BookingBlocks(booking.Status) &&
                 booking.NumberOfGuests > updated.Capacity &&
-                booking.CheckOutDate > hotel::management::Today())
+                booking.CheckOutDate >= hotel::management::Today())
                 capacityConflict = true;
         });
         data.stays.traverse([&](const Stay &stay)
@@ -515,9 +528,9 @@ void UpdateRoomOperationStatus()
         std::cout << "Lua chon trang thai khong hop le.\n";
         return;
     }
-    if (HasActiveStay(data, key) && choice != 1)
+    if (HasActiveStay(data, key))
     {
-        std::cout << "Khong the danh dau phong dang co khach la can ve sinh/bao tri.\n";
+        std::cout << "Khong the thay doi trang thai phong khi con stay dang hoat dong.\n";
         return;
     }
     RoomStatus next = choice == 1 ? RoomStatus::Available :
