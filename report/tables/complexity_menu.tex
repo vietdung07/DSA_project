@@ -1,0 +1,28 @@
+\begin{table}[htbp]
+\centering
+\caption{Tổng hợp độ phức tạp trường hợp xấu nhất của các chức năng chính trên menu}
+\label{tab:menu-complexity}
+\fontsize{10}{12.5}\selectfont
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{4.6cm} L}
+\toprule
+\bfseries Chức năng (hàm) & \bfseries Độ phức tạp xấu nhất & \bfseries Biến kích thước chi phối \\
+\midrule
+Tìm kiếm khách hàng (\code{SearchCustomer}) & \bigo{N \cdot L_c \cdot L_q} & $N$: số khách; $L_c, L_q$: độ dài chuỗi hồ sơ và từ khóa \\
+\addlinespace[3pt]
+Kiểm tra phòng trống (\code{CheckRoomAvailability}) & \bigo{R(T_r + B + S\log B + R)} & $R$: phòng; $T_r$: loại phòng; $B$: booking; $S$: lưu trú \\
+\addlinespace[3pt]
+Tạo đặt phòng (\code{CreateBooking}) & \bigo{N + B\log B + R(T_r + B + S\log B + R)} & Thêm \code{FindCustomer} \bigo{N}, \code{NewBookingID} \bigo{B\log B}, \code{insert} \bigo{\log B} \\
+\addlinespace[3pt]
+Xử lý hàng đợi VIP (\code{ProcessHighest}\allowbreak\code{PriorityRequest}) & \bigo{V + B\log B + V_p(\log V_p + V + N + R(T_r + B + S\log B))} & $V$: tổng yêu cầu VIP; $V_p \le V$: số yêu cầu \code{Pending} \\
+\addlinespace[3pt]
+Nhận phòng (\code{CheckIn}) & \bigo{\log B + \log R + S^2 + G(N + G)} & $S$: lưu trú; $G$: số khách trong phòng ($G \le \text{Capacity}$) \\
+\addlinespace[3pt]
+Trả phòng (\code{CheckOut}) & \bigo{\log B + \log R + S + I^2 + P^2} & $I$: hóa đơn; $P$: thanh toán (sinh mã duy nhất) \\
+\addlinespace[3pt]
+Tạo hóa đơn (\code{CreateInvoice}) & \bigo{S + \log B + I^2 + P} & Tra cứu stay \bigo{S}, booking \bigo{\log B}, \code{NewInvoiceID} \bigo{I^2} \\
+\addlinespace[3pt]
+Ghi nhận thanh toán (\code{RecordPayment}) & \bigo{I + P^2} & Tìm hóa đơn \bigo{I}, \code{NewPaymentID} \bigo{P^2}, tính số dư \bigo{P} \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,97 @@
+\chapter{Thiết kế và cài đặt các cấu trúc dữ liệu}
+\label{ch:dsa}
+
+\section{Nguyên tắc thiết kế}
+
+Toàn bộ các cấu trúc dữ liệu tự cài đặt của dự án được đặt trong thư mục \code{include/DSA/Structure/} dưới không gian tên \code{structure}, tuân thủ các nguyên tắc kỹ thuật sau:
+\begin{itemize}
+    \item \textbf{Tổng quát hóa bằng C++ Template:} Mỗi cấu trúc được định nghĩa là một lớp template (\code{template <class T>} hoặc \code{template <typename T>}) hoàn toàn trong tệp tiêu đề \code{.hpp} (các tệp \code{src/DSA/Structure/*.cpp} để rỗng), cho phép tái sử dụng cho nhiều kiểu dữ liệu nghiệp vụ mà không lặp mã \cite{stroustrup2013}.
+    \item \textbf{Đóng gói hướng đối tượng (OOP):} Cấu trúc nút (\code{Node}), con trỏ đầu/gốc (\code{head}, \code{root}, \code{topNode}) và các hàm quay/cân bằng đều được đặt trong phạm vi \code{private}, chỉ cung cấp giao diện công khai thống nhất (\code{empty}, \code{isEmpty}, \code{size}, \code{clear}, thao tác thêm/xóa/tìm/duyệt).
+    \item \textbf{Quản lý bộ nhớ an toàn (Rule of Five):} Mọi cấu trúc cấp phát động đều tự định nghĩa đầy đủ hàm dựng sao chép (deep copy), hàm dựng di chuyển (\code{noexcept}), toán tử gán sao chép (copy-and-swap hoặc cấp phát trước khi hủy để an toàn ngoại lệ), toán tử gán di chuyển và hàm hủy giải phóng toàn bộ nút, tránh rò rỉ bộ nhớ và lỗi giải phóng kép.
+    \item \textbf{Bám sát phạm vi sử dụng thực tế:} Báo cáo tập trung vào đúng \textbf{3 cấu trúc dữ liệu} tự cài đặt được sử dụng trực tiếp trong sáu nhóm nghiệp vụ của hệ thống là \code{SingleLinkedList<T>}, \code{AvlTree<T>} và \code{PriorityQueue<T, Compare>}.
+\end{itemize}
+
+\section{Các cấu trúc dữ liệu tự cài đặt}
+
+\subsection{\code{SingleLinkedList<T>} (\code{SingleLinkedList.hpp})}
+
+\begin{enumerate}
+    \item \textbf{Nguyên lý hoạt động:} Danh sách tuyến tính lưu trữ các phần tử rời rạc trên heap, mỗi nút giữ dữ liệu và con trỏ liên kết một chiều tới nút kế tiếp \cite{weiss2014}.
+    \item \textbf{Cách tổ chức dữ liệu:} Lớp lưu hai thành viên riêng là \code{Node *head} và biến đếm kích thước \code{std::size\_t cap}; mỗi nút có dạng \code{struct Node \{ T data; Node *next; \}}. Lưu ý rằng cài đặt thực tế \textbf{không duy trì con trỏ \code{tail}}.
+    \item \textbf{Cách cài đặt trong mã nguồn:} Các thao tác \code{pushFront(data)} và \code{pushBack(data)} đều ủy quyền về \code{insert(index, data)}; tương tự, \code{popFront()} và \code{popBack()} gọi \code{remove(index)}. Hàm nội bộ \code{nodeAt(index)} duyệt tuyến tính từ \code{head}. Ngoài ra lớp cung cấp hàm template \code{traverse(Func func)} (cả bản \code{const} và không \code{const}) giúp các mô-đun nghiệp vụ duyệt toàn bộ danh sách bằng lambda mà không để lộ con trỏ nút.
+    \item \textbf{Các phương thức quan trọng:} \code{pushFront}, \code{pushBack}, \code{popFront}, \code{popBack}, \code{insert}, \code{remove}, \code{at}, \code{front}, \code{back}, \code{search}, \code{traverse}, \code{modify}, \code{size}, \code{empty}, \code{clear}. Khi truy cập \code{at}/\code{front}/\code{back} không hợp lệ, lớp ném ngoại lệ \code{std::out\_of\_range}.
+    \item \textbf{Các instance cụ thể trong dự án:}
+    \begin{itemize}[nosep]
+        \item Trong \code{SharedData}: \code{customers} (\code{SingleLinkedList<Customer>}), \code{roomTypes} (\code{SingleLinkedList<RoomType>}), \code{stays} (\code{SingleLinkedList<Stay>}), \code{invoices} (\code{SingleLinkedList<Invoice>}), \code{payments} (\code{SingleLinkedList<Payment>}) và \code{vipBookingRequests} (\code{SingleLinkedList<VIPBookingRequest>}).
+        \item Trong nghiệp vụ: \code{Stay::GuestIDs} (\code{SingleLinkedList<std::string>}) và danh sách phòng khả dụng tạm \code{SingleLinkedList<RoomKey>} trong \code{AvailableRooms}.
+    \end{itemize}
+    \item \textbf{Vai trò trong nghiệp vụ:} Làm vùng chứa chính lưu giữ tuần tự hồ sơ và lịch sử giao dịch, phục vụ duyệt lọc đa tiêu chí và đọc/ghi tệp \code{data/*.txt}.
+    \item \textbf{Lý do lựa chọn:} Không đòi hỏi cấp phát lại vùng nhớ liên tiếp khi thêm phần tử; con trỏ tới từng bản ghi (như \code{Customer*}, \code{Stay*}, \code{Invoice*}) giữ nguyên địa chỉ trong suốt vòng đời nút, phù hợp với cách viết hàm \code{FindCustomer}/\code{FindStay}/\code{FindInvoice} trả về con trỏ cập nhật tại chỗ.
+    \item \textbf{Độ phức tạp cơ bản:} \code{pushFront}, \code{popFront}, \code{front}, \code{size}, \code{empty}: \bigo{1}; \code{pushBack}, \code{popBack}, \code{back}, \code{at}, \code{insert}, \code{remove}, \code{search}, \code{traverse}, \code{clear}: \bigo{n}.
+\end{enumerate}
+
+\subsection{\code{AvlTree<T>} (\code{AvlTree.hpp})}
+
+\begin{enumerate}
+    \item \textbf{Nguyên lý hoạt động:} Cây tìm kiếm nhị phân tự cân bằng do Adelson-Velsky và Landis đề xuất \cite{avl1962}, duy trì bất biến: tại mọi nút $u$, hiệu chiều cao cây con trái và cây con phải (hệ số cân bằng $bf(u) = h(u.\text{left}) - h(u.\text{right})$) luôn thuộc $\{-1, 0, 1\}$. Nhờ đó chiều cao cây với $n$ nút luôn bị chặn trên bởi $h < 1.4404\log_2(n + 2) - 0.328 = \bigo{\log n}$ \cite{clrs2022}.
+    \item \textbf{Cách tổ chức dữ liệu:} \code{struct Node \{ T data; int height; Node *left; Node *right; \}} cùng hai thành viên riêng \code{Node *root} và \code{std::size\_t nodeCount}. Việc so sánh khóa sử dụng duy nhất toán tử \code{operator<} của kiểu \code{T}; khóa trùng lặp bị bỏ qua trong \code{insert}.
+    \item \textbf{Cách cài đặt trong mã nguồn:} Khi chèn hoặc xóa đệ quy, mỗi nút trên đường quay lui gọi \code{rebalance(node)}: cập nhật \code{height}, tính \code{getBalanceFactor(node)}, và xử lý đầy đủ 4 trường hợp mất cân bằng bằng quay đơn (\code{rotateRight} cho LL, \code{rotateLeft} cho RR) và quay kép (LR, RL). Thao tác \code{remove} với nút có hai con tìm phần tử kế nhiệm nhỏ nhất bên cây con phải bằng \code{findMin(node->right)}, chép giá trị và xóa đệ quy. Thao tác \code{search} được viết dạng vòng lặp \code{while} không đệ quy.
+
+\begin{lstlisting}[caption={Hàm tái cân bằng xử lý 4 trường hợp quay trong \code{include/DSA/Structure/AvlTree.hpp}},label={lst:avl-rebalance}]
+template <typename T>
+typename AvlTree<T>::Node *AvlTree<T>::rebalance(Node *node) {
+    if (!node) return nullptr;
+    updateHeight(node);
+    int balance = getBalanceFactor(node);
+    if (balance > 1) {
+        if (getBalanceFactor(node->left) < 0)
+            node->left = rotateLeft(node->left); // LR
+        return rotateRight(node);                // LL
+    }
+    if (balance < -1) {
+        if (getBalanceFactor(node->right) > 0)
+            node->right = rotateRight(node->right); // RL
+        return rotateLeft(node);                    // RR
+    }
+    return node;
+}
+\end{lstlisting}
+
+    \item \textbf{Các phương thức quan trọng:} \code{insert}, \code{remove}, \code{contains}, \code{find} (trả về \code{T*} / \code{const T*} cho phép sửa trường không phải khóa tại chỗ), \code{inorder(Func)}, \code{preorder}, \code{postorder}, \code{size}, \code{empty}, \code{clear}.
+    \item \textbf{Các instance cụ thể trong dự án:}
+    \begin{itemize}[nosep]
+        \item \code{SharedData::rooms} (\code{AvlTree<Room>}): \code{Room::operator<} so sánh theo cặp $(\text{Floor}, \text{RoomNumber})$.
+        \item \code{SharedData::bookings} (\code{AvlTree<Booking>}): \code{Booking::operator<} so sánh theo chuỗi mã \code{ID}.
+    \end{itemize}
+    \item \textbf{Vai trò trong nghiệp vụ:} Bảo đảm tính duy nhất của định danh phòng và mã booking, tăng tốc tra cứu tức thời \code{FindRoom}/\code{FindBooking} trong đặt phòng, check-in, check-out, chuyển phòng, đồng thời giúp \code{inorder} xuất danh sách phòng và booking theo thứ tự tăng dần tự nhiên.
+    \item \textbf{Lý do lựa chọn:} Các mã \code{BK-YYYYMMDD-0001}, \code{0002}, \dots{} phát sinh theo thứ tự tăng dần theo ngày -- đây chính là trường hợp suy biến xấu nhất \bigo{n} của BST thông thường. Cây AVL tự cân bằng loại bỏ hoàn toàn nguy cơ suy biến thành danh sách liên kết \cite{weiss2014}.
+    \item \textbf{Độ phức tạp cơ bản:} \code{insert}, \code{remove}, \code{find}, \code{contains}: \bigo{\log n}; \code{empty}, \code{size}: \bigo{1}; \code{inorder}, \code{preorder}, \code{postorder}, \code{clear}: \bigo{n}.
+\end{enumerate}
+
+\subsection{\code{PriorityQueue<T, Compare>} (\code{PriorityQueue.hpp})}
+
+\begin{enumerate}
+    \item \textbf{Nguyên lý hoạt động:} Hàng đợi ưu tiên tổng quát với bộ so sánh \code{Compare} (mặc định \code{std::less<T>}), trong đó phần tử $b$ có độ ưu tiên cao hơn phần tử $a$ khi và chỉ khi \code{comp(a, b) == true} (tương thích hoàn toàn với quy ước \code{std::priority\_queue} \cite{cppreference}).
+    \item \textbf{Cách tổ chức dữ liệu:} \code{PriorityQueue} tự cài đặt trực tiếp một cây AVL nội bộ ngay bên trong lớp (không kế thừa hay phụ thuộc \code{AvlTree.hpp} hay \code{SingleLinkedList.hpp}), gồm \code{struct Node \{ T data; int height; Node *left; Node *right; \}} và bốn thành viên riêng: \code{Node *root}, con trỏ cực trị \code{Node *topNode}, \code{std::size\_t nodeCount}, và \code{Compare comp}.
+    \item \textbf{Cách cài đặt trong mã nguồn:} Các phần tử có độ ưu tiên cao hơn được đặt về \textbf{nhánh trái} (\code{if (comp(node->data, value))} đi sang \code{node->left}, ngược lại đi sang \code{node->right}). Nhờ đó:
+    \begin{itemize}[nosep]
+        \item Phần tử ưu tiên cao nhất luôn là nút trái nhất của cây, được lưu trực tiếp bởi \code{topNode} nên \code{top()} thực thi trong \bigo{1} với 0 phép so sánh.
+        \item \code{push(value)} chèn nút mới qua \code{insertNode}, cân bằng lại bằng \code{rebalance}, và cập nhật \code{topNode} trong \bigo{1} nếu nút mới có ưu tiên cao hơn. Vì phép quay AVL chỉ đổi liên kết con trỏ mà không di dời vùng nhớ nút, \code{topNode} luôn hợp lệ sau mọi phép quay.
+        \item \code{pop()} gọi \code{removeMin(root)} đi thẳng dọc biên trái (0 phép so sánh), giải phóng nút trái nhất, nâng nhánh phải của nó lên, tái cân bằng dọc đường về gốc rồi cập nhật \code{topNode = findMin(root)} trong \bigo{\log n}.
+        \item \code{print()} duyệt trung thứ tự (\code{printInOrder}) từ trái sang phải, in ra đúng thứ tự ưu tiên từ cao nhất đến thấp nhất.
+    \end{itemize}
+    \item \textbf{Các phương thức quan trọng:} \code{push(const T\&)}, \code{push(T\&\&)}, \code{pop}, \code{top}, \code{empty}, \code{isEmpty}, \code{size}, \code{clear}, \code{print}, cùng đầy đủ copy/move constructor và toán tử gán (cấp phát bản sao bằng \code{cloneNode} trước khi giải phóng cũ).
+    \item \textbf{Instance cụ thể trong dự án:} Biến cục bộ kiểu \code{PriorityQueue<QueueEntry>} do hàm \code{BuildQueue(data)} khởi tạo trong \code{src/VIPBookingQueue.cpp}, phục vụ ba chức năng \code{DisplayVIPBookingQueue}, \code{ProcessHighestPriorityRequest} và \code{ViewNextVIPBookingRequest}. Kiểu \code{QueueEntry} định nghĩa \code{operator<} đảo ngược sao cho \code{Priority} nhỏ hơn (mức 1 cao nhất), \code{RequestDate} sớm hơn và \code{ID} nhỏ hơn có độ ưu tiên cao hơn.
+    \item \textbf{Vai trò và lý do lựa chọn:} Chuyển đổi nhanh các yêu cầu VIP đang chờ sang thứ tự ưu tiên trong \bigo{V \log V} thay vì sắp xếp lại danh sách liên kết gốc hoặc quét tuyến tính lặp lại \bigo{V^2}, đồng thời trích xuất phần tử đầu hàng đợi trong \bigo{1} (\code{top}) và loại bỏ trong \bigo{\log V} (\code{pop}).
+    \item \textbf{Độ phức tạp cơ bản:} \code{top}, \code{empty}, \code{isEmpty}, \code{size}: \bigo{1}; \code{push}, \code{pop}: \bigo{\log n}; \code{print}, \code{clear}: \bigo{n}.
+\end{enumerate}
+
+\section{Tổng hợp độ phức tạp các cấu trúc dữ liệu}
+
+Bảng~\ref{tab:dsa-complexity} tổng hợp độ phức tạp trường hợp xấu nhất của 3 cấu trúc dữ liệu tự cài đặt phục vụ hệ thống, đối chiếu trực tiếp từ mã nguồn từng phương thức.
+
+\input{tables/complexity_dsa}
+
+\section{Tổng kết chương}
+
+Hệ thống đã vận dụng nhất quán lập trình tổng quát C++17 để tự cài đặt các cấu trúc dữ liệu lõi mà không phụ thuộc container STL. Trong thực tế triển khai, \code{AvlTree<T>} giải quyết hiệu quả bài toán tra cứu khóa duy nhất với \code{Room} và \code{Booking}, \code{PriorityQueue<T, Compare>} (cài đặt trực tiếp bằng cây AVL) xử lý tối ưu hàng đợi ưu tiên VIP, còn \code{SingleLinkedList<T>} đảm nhiệm lưu trữ tuần tự các danh sách hồ sơ và giao dịch. Tuy nhiên, việc \code{SingleLinkedList<T>} không có con trỏ \code{tail} làm \code{pushBack} tốn \bigo{n} -- một đặc điểm quan trọng sẽ ảnh hưởng trực tiếp tới kết quả phân tích thuật toán ở Chương~\ref{ch:analysis} và số liệu đo đạc tại Chương~\ref{ch:testing}.

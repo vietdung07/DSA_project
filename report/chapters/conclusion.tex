@@ -1,0 +1,28 @@
+\begingroup
+\setlength{\parskip}{2pt}
+\chapter*{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
+\addcontentsline{toc}{chapter}{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
+\markboth{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
+
+\vspace*{-14pt}
+\section*{Kết quả đạt được}
+\vspace{-3pt}
+
+Báo cáo đã trình bày đầy đủ quá trình phân tích, thiết kế, cài đặt và kiểm chứng \textbf{Hệ thống Quản lý Khách sạn một cơ sở bằng C++17} (\code{DSA\_project}) trên nền tảng tự cài đặt hoàn toàn các cấu trúc dữ liệu lõi:
+\begin{itemize}[nosep]
+    \item \textbf{Tự cài đặt thư viện CTDL bằng C++17 Template:} Xây dựng và vận dụng trực tiếp 3 cấu trúc dữ liệu tổng quát trong \code{include/DSA/Structure/}: \code{AvlTree<T>} cho tra cứu phòng và đơn đặt phòng theo khóa duy nhất, \code{SingleLinkedList<T>} cho lưu trữ tuần tự các thực thể còn lại, và \code{PriorityQueue<T, Compare>} (cài đặt trực tiếp bằng cây AVL nội bộ kèm con trỏ cực trị \code{topNode}) cho hàng đợi đặt phòng VIP.
+    \item \textbf{Phân tích thuật toán bám sát mã nguồn thực tế:} Toàn bộ độ phức tạp trường hợp xấu nhất ở Chương~\ref{ch:analysis} đều được rút ra từ các vòng lặp và lời gọi hàm thực tế, chỉ rõ cả ưu thế logarit của \code{AvlTree}/\code{PriorityQueue} lẫn các điểm nghẽn tuyến tính và bậc hai còn tồn tại ở \code{SingleLinkedList}.
+    \item \textbf{Kiểm chứng toàn diện bằng thực nghiệm:} Chương trình chính biên dịch sạch bằng CMake/Ninja không cảnh báo; 9/9 ca kiểm thử tích hợp (CTDL, ràng buộc nghiệp vụ, toàn vẹn lưu/khôi phục dữ liệu) đều đạt; các phép đo hiệu năng trên quy mô đến 100.000 phần tử xác nhận chặt chẽ cận lý thuyết \bigo{\log n}, \bigo{n}, \bigo{n\log n} và \bigo{n^2}.
+\end{itemize}
+
+\vspace{-8pt}
+\section*{Giới hạn hiện tại và hướng phát triển}
+\vspace{-3pt}
+
+Qua khảo sát mã nguồn và thực nghiệm, nhóm ghi nhận các giới hạn cụ thể để làm định hướng cải tiến trong tương lai:
+\begin{enumerate}[nosep]
+    \item \textbf{Bổ sung con trỏ \code{tail} cho \code{SingleLinkedList<T>}:} Hiện tại \code{SingleLinkedList} thiếu \code{tail} khiến \code{pushBack} tốn \bigo{n}; duy trì thêm con trỏ \code{tail} sẽ giảm ngay \code{pushBack} xuống \bigo{1}.
+    \item \textbf{Tối ưu sinh mã tự động và kiểm tra trùng lịch:} Thay vòng lặp dò tuyến tính trong \code{NewCustomerID}, \code{NewStayID}, \code{NewInvoiceID}, \code{NewPaymentID} bằng bộ đếm tăng dần theo ngày, đồng thời tổ chức chỉ mục phụ theo mã phòng cho \code{Booking} nhằm giảm độ phức tạp của \code{AvailableRooms} từ \bigo{R(T_r + B + S\log B + R)} xuống gần tuyến tính theo số booking của từng phòng.
+    \item \textbf{Hoàn thiện tệp kiểm thử gốc \code{test/test\_dsa.cpp}:} Trong quá trình khảo sát phát hiện tệp \code{test/test\_dsa.cpp} có sẵn trong repository đang chứa lệnh \code{\#include "DSA/Structure/DynamicArray.hpp"} chưa tồn tại; vì phạm vi báo cáo không sửa mã nguồn/test gốc, nhóm đã bổ sung bộ kiểm thử độc lập \code{report/tests/test\_suite.cpp} để xác minh đầy đủ 3 cấu trúc dữ liệu cốt lõi của hệ thống.
+\end{enumerate}
+\endgroup

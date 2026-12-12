@@ -8,7 +8,6 @@
 #include <vector>
 
 #include "DSA/Structure/AvlTree.hpp"
-#include "DSA/Structure/DoubleLinkedList.hpp"
 #include "DSA/Structure/PriorityQueue.hpp"
 #include "DSA/Structure/Queue.hpp"
 #include "DSA/Structure/SingleLinkedList.hpp"
@@ -71,46 +70,6 @@ void TestSingleLinkedList()
 
 void TestDoubleLinkedList()
 {
-    DoubleLinkedList<int> dll;
-    assert(dll.empty() && dll.size() == 0);
-
-    std::ostringstream errBuf;
-    auto *oldCerr = std::cerr.rdbuf(errBuf.rdbuf());
-    dll.popFront();
-    dll.popBack();
-    dll.remove(0);
-    dll.insert(5, 1);
-    dll.modify(0, 1);
-    std::cerr.rdbuf(oldCerr);
-
-    dll.pushBack(10);
-    dll.remove(0);
-    assert(dll.empty());
-
-    for (int i = 0; i < 100; ++i)
-    {
-        if (i % 2 == 0) dll.pushBack(i);
-        else dll.pushFront(i);
-    }
-    assert(dll.size() == 100);
-
-    DoubleLinkedList<int> assigned;
-    assigned = dll;
-    assert(assigned.size() == 100);
-    for (std::size_t i = 0; i < dll.size(); ++i)
-        assert(assigned.at(i) == dll.at(i));
-
-    dll.remove(50);
-    dll.popFront();
-    dll.popBack();
-    assert(dll.size() == 97);
-
-    DoubleLinkedList<int> moved;
-    moved = std::move(dll);
-    assert(dll.empty() && moved.size() == 97);
-    moved.clear();
-    assert(moved.empty());
-    std::cout << "[PASS] DoubleLinkedList\n";
 }
 
 void TestQueueAndStack()

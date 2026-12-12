@@ -1,0 +1,58 @@
+\begin{figure}[htbp]
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily\small,
+    layer/.style={draw=NavyPrimary, rounded corners=3pt, fill=TintBg, line width=0.8pt, align=center, minimum height=1.0cm, inner sep=6pt},
+    box/.style={draw=SlateAccent, rounded corners=2pt, fill=white, line width=0.6pt, align=center, minimum height=0.85cm, inner sep=5pt},
+    arrow/.style={-{Stealth[length=2.4mm]}, thick, color=NavyPrimary},
+    biarrow/.style={{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}, thick, color=SlateAccent}
+]
+    % Layer 1: Entry & CLI
+    \node[layer, minimum width=15.0cm] (ui) at (0, 5.7)
+        {\textbf{Tầng Giao diện CLI} (\code{src/main.cpp}, \code{src/menu.cpp})\\
+         \footnotesize Khởi động nạp dữ liệu, điều hướng menu chính/con, tự động lưu sau mỗi thao tác ghi};
+
+    % Layer 2: Business Modules (7 active modules)
+    \node[box, minimum width=3.4cm] (m1) at (-5.7, 3.65) {\textbf{Khách hàng}\\ \scriptsize \code{CustomerManagement}};
+    \node[box, minimum width=3.4cm] (m2) at (-1.9, 3.65) {\textbf{Loại phòng \& Phòng}\\ \scriptsize \code{RoomType / Room}};
+    \node[box, minimum width=3.4cm] (m3) at (1.9, 3.65)  {\textbf{Đặt phòng \& VIP}\\ \scriptsize \code{Booking / VIPQueue}};
+    \node[box, minimum width=3.4cm] (m4) at (5.7, 3.65)  {\textbf{Lưu trú \& Hóa đơn}\\ \scriptsize \code{Stay / InvoicePayment}};
+
+    % Layer 3: SharedData & Self-implemented DSA (clearly separated!)
+    \node[layer, minimum width=6.9cm, minimum height=2.15cm] (sd) at (-4.05, 1.0)
+        {\textbf{Dữ liệu dùng chung} (\code{SharedData.hpp})\\[3pt]
+         \scriptsize \code{AvlTree<Room>}, \code{AvlTree<Booking>}\\
+         \scriptsize \code{SingleLinkedList<Customer|RoomType|Stay>}\\
+         \scriptsize \code{SingleLinkedList<Invoice|Payment|VIPRequest>}};
+
+    \node[layer, minimum width=6.9cm, minimum height=2.15cm] (dsa) at (4.05, 1.0)
+        {\textbf{Thư viện CTDL tự cài đặt} (\code{DSA/Structure/})\\[3pt]
+         \scriptsize \code{SingleLinkedList<T>}, \code{AvlTree<T>}\\
+         \scriptsize \code{PriorityQueue<T, Compare>} (AVL nội bộ trực tiếp)};
+
+    % Layer 4: Storage & Plain Text Files
+    \node[layer, minimum width=15.0cm] (store) at (0, -1.45)
+        {\textbf{Tầng Lưu trữ bền vững} (\code{src/Storage.cpp} $\leftrightarrow$ 8 tệp \code{data/*.txt})\\
+         \scriptsize \code{customers.txt}, \code{room\_types.txt}, \code{rooms.txt}, \code{bookings.txt}, \code{stays.txt}, \code{invoices.txt}, \code{payments.txt}, \code{vip\_booking\_requests.txt}};
+
+    % Arrows
+    \draw[arrow] (ui.south -| m1.north) -- (m1.north);
+    \draw[arrow] (ui.south -| m2.north) -- (m2.north);
+    \draw[arrow] (ui.south -| m3.north) -- (m3.north);
+    \draw[arrow] (ui.south -| m4.north) -- (m4.north);
+
+    \draw[biarrow] (m1.south) -- ++(0,-0.45) -| ([xshift=-1.9cm]sd.north);
+    \draw[biarrow] (m2.south) -- ++(0,-0.45) -| ([xshift=-0.3cm]sd.north);
+    \draw[biarrow] ([xshift=-0.4cm]m3.south) -- ++(0,-0.45) -| ([xshift=1.3cm]sd.north);
+    \draw[biarrow] (m4.south) -- ++(0,-0.80) -| ([xshift=2.6cm]sd.north);
+    \draw[arrow, dashed] ([xshift=0.5cm]m3.south) -- ++(0,-0.40) -| ([xshift=-0.4cm]dsa.north)
+        node[pos=0.25, above, font=\scriptsize\itshape, color=NavyPrimary] {\code{PriorityQueue} cục bộ};
+
+    \draw[biarrow] (sd.east) -- (dsa.west);
+    \draw[biarrow] (sd.south) -- (store.north -| sd.south) node[midway, right, font=\scriptsize] {\code{Load()} / \code{Save()}};
+\end{tikzpicture}%
+}
+\caption{Kiến trúc tổng thể bốn tầng của Hệ thống Quản lý Khách sạn (\code{DSA\_project})}
+\label{fig:system-architecture}
+\end{figure}

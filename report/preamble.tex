@@ -1,0 +1,254 @@
+% ============================================================================
+% HARS 1.0 (HUST Academic Report Style) + Academic Technical Report Setup
+% Compiler: XeLaTeX + Biber
+% ============================================================================
+
+% ---------- Language & Typography (XeLaTeX) ----------
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{vietnamese}
+\setotherlanguage{english}
+
+\setmainfont{Times New Roman}
+\setsansfont{Arial}[Scale=0.92]
+\setmonofont{Consolas}[Scale=0.80]
+
+% ---------- Page Layout (HARS 1.0: A4, 3.5 / 2.5 / 2.5 / 2.5 cm) ----------
+\usepackage[
+    a4paper,
+    left=3.5cm,
+    right=2.5cm,
+    top=2.5cm,
+    bottom=2.5cm,
+    headheight=25pt,
+    headsep=10pt,
+    footskip=1.2cm
+]{geometry}
+
+% ---------- Paragraph Formatting (HARS 1.0) ----------
+\usepackage{setspace}
+\setstretch{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{3em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+
+% Set body font to 13pt (with 1.15 stretch -> ~14.95pt leading)
+\AtBeginDocument{\fontsize{13}{15}\selectfont}
+
+% ---------- Color Palette (Restrained Academic Navy & Slate) ----------
+\usepackage[table]{xcolor}
+\definecolor{NavyPrimary}{HTML}{1B365D}
+\definecolor{SlateAccent}{HTML}{3A5A78}
+\definecolor{TintBg}{HTML}{F4F6F9}
+\definecolor{BorderGray}{HTML}{CBD5E1}
+\definecolor{CodeBg}{HTML}{F8FAFC}
+\definecolor{CodeKeyword}{HTML}{1B365D}
+\definecolor{CodeComment}{HTML}{5C6B7A}
+\definecolor{CodeString}{HTML}{7C2D12}
+
+% ---------- Mathematics ----------
+\usepackage{amsmath,amssymb,amsthm}
+\numberwithin{equation}{chapter}
+
+% ---------- Tables, Figures, Captions ----------
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+
+\setlist[itemize]{topsep=2pt, itemsep=2pt, parsep=0pt, leftmargin=1.6em}
+\setlist[enumerate]{topsep=2pt, itemsep=2pt, parsep=0pt, leftmargin=1.8em}
+
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+
+\captionsetup[figure]{
+    name=Hình,
+    position=bottom,
+    justification=centering,
+    font=small,
+    labelfont=bf,
+    labelsep=period,
+    skip=6pt
+}
+\captionsetup[table]{
+    name=Bảng,
+    position=top,
+    justification=centering,
+    font=small,
+    labelfont=bf,
+    labelsep=period,
+    skip=6pt
+}
+
+\numberwithin{figure}{chapter}
+\numberwithin{table}{chapter}
+
+% Clean left-aligned ragged-right X column for tabularx
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% ---------- Heading Hierarchy (HARS 1.0) ----------
+\usepackage{titlesec}
+
+\renewcommand{\chaptername}{CHƯƠNG}
+
+\titleformat{\chapter}[display]
+    {\centering\bfseries\color{NavyPrimary}\fontsize{16}{20}\selectfont}
+    {\MakeUppercase{\chaptername}\ \thechapter}
+    {6pt}
+    {\MakeUppercase}
+
+\titleformat{\section}
+    {\bfseries\color{NavyPrimary}\fontsize{14}{17}\selectfont}
+    {\thesection.}{0.6em}{}
+
+\titleformat{\subsection}
+    {\bfseries\fontsize{13}{16}\selectfont}
+    {\thesubsection.}{0.6em}{}
+
+\titleformat{\subsubsection}
+    {\bfseries\itshape\fontsize{13}{16}\selectfont}
+    {\thesubsubsection.}{0.6em}{}
+
+\titlespacing*{\chapter}{0pt}{0pt}{14pt}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\titlespacing*{\subsection}{0pt}{9pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{6pt}{3pt}
+
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+
+% Vietnamese titles for TOC / LOF / LOT
+\addto\captionsvietnamese{%
+    \renewcommand{\contentsname}{MỤC LỤC}%
+    \renewcommand{\listfigurename}{DANH MỤC HÌNH VẼ}%
+    \renewcommand{\listtablename}{DANH MỤC BẢNG BIỂU}%
+    \renewcommand{\chaptername}{CHƯƠNG}%
+    \renewcommand{\lstlistingname}{Đoạn mã}%
+}
+
+% ---------- Headers & Footers (HARS 1.0) ----------
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\fontsize{10}{12}\selectfont\color{SlateAccent}\nouppercase{\leftmark}}
+\fancyhead[R]{\fontsize{10}{12}\selectfont\color{SlateAccent}Báo cáo Đồ án CTDL \& GT}
+\fancyfoot[C]{\fontsize{10}{12}\selectfont\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{BorderGray}\leaders\hrule height \headrulewidth\hfill}}
+
+\fancypagestyle{plain}{%
+    \fancyhf{}
+    \fancyfoot[C]{\fontsize{10}{12}\selectfont\thepage}
+    \renewcommand{\headrulewidth}{0pt}
+    \renewcommand{\footrulewidth}{0pt}
+}
+
+% ---------- TikZ & PGFPlots ----------
+\usepackage{tikz}
+\usetikzlibrary{calc,arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% ---------- Code Listings (C++17) ----------
+\usepackage{listings}
+\lstdefinestyle{cppstyle}{
+    language=C++,
+    basicstyle=\ttfamily\fontsize{9.5}{12}\selectfont,
+    keywordstyle=\bfseries\color{CodeKeyword},
+    commentstyle=\itshape\color{CodeComment},
+    stringstyle=\color{CodeString},
+    backgroundcolor=\color{CodeBg},
+    frame=single,
+    rulecolor=\color{BorderGray},
+    numbers=left,
+    numberstyle=\tiny\color{CodeComment},
+    numbersep=7pt,
+    xleftmargin=14pt,
+    xrightmargin=4pt,
+    breaklines=true,
+    breakatwhitespace=true,
+    tabsize=4,
+    showstringspaces=false,
+    aboveskip=8pt,
+    belowskip=8pt,
+    captionpos=b
+}
+\lstset{style=cppstyle}
+\renewcommand{\lstlistingname}{Đoạn mã}
+\captionsetup[lstlisting]{
+    position=bottom,
+    justification=centering,
+    font=small,
+    labelfont=bf,
+    labelsep=period,
+    skip=6pt
+}
+
+% ---------- Restrained Callout / Summary Boxes ----------
+\usepackage[most]{tcolorbox}
+
+\newtcolorbox{summarybox}[1][]{
+    enhanced,
+    breakable,
+    colback=TintBg,
+    colframe=NavyPrimary,
+    coltitle=white,
+    fonttitle=\bfseries\fontsize{12}{14}\selectfont,
+    boxrule=0.6pt,
+    leftrule=3pt,
+    arc=1.5pt,
+    top=6pt, bottom=6pt, left=8pt, right=8pt,
+    before skip=8pt, after skip=8pt,
+    title={#1}
+}
+
+\newtcolorbox{algobox}[1][]{
+    enhanced,
+    breakable,
+    colback=white,
+    colframe=SlateAccent,
+    colbacktitle=TintBg,
+    coltitle=NavyPrimary,
+    fonttitle=\bfseries\fontsize{12.5}{15}\selectfont,
+    boxrule=0.6pt,
+    arc=1.5pt,
+    top=5pt, bottom=5pt, left=8pt, right=8pt,
+    before skip=8pt, after skip=8pt,
+    title={#1}
+}
+
+% ---------- Bibliography (HARS 1.0: BibLaTeX + Biber, IEEE) ----------
+\usepackage[
+    backend=biber,
+    style=ieee,
+    sorting=none,
+    autolang=other
+]{biblatex}
+\addbibresource{references.bib}
+
+% ---------- Hyperlinks ----------
+\usepackage[hidelinks,bookmarksnumbered=true,unicode=true]{hyperref}
+
+% ---------- Convenience Semantic Macros ----------
+\DeclareRobustCommand{\code}[1]{\texttt{#1}}
+\DeclareRobustCommand{\bigo}[1]{\ensuremath{\mathcal{O}(#1)}}
+\newcommand{\structname}[1]{\code{#1}}
+\newcommand{\funcsig}[1]{\code{#1}}
+
+% Keep numbered helper-function headings attached to their following list
+\makeatletter
+\newcommand{\helperitem}[1]{\par\addvspace{4pt}\noindent#1\par\nopagebreak\@afterheading}
+\makeatother

@@ -1,0 +1,96 @@
+\chapter{Giới thiệu bài toán và giải pháp}
+\label{ch:intro}
+
+\section{Giới thiệu bài toán}
+
+Trong hoạt động vận hành của một khách sạn một cơ sở (single-property hotel), khối lượng thông tin phát sinh hàng ngày xoay quanh tương tác trực tiếp giữa khách hàng và khách sạn: tiếp nhận hồ sơ khách, quản lý danh mục loại phòng và từng phòng vật lý theo tầng, kiểm tra lịch trống, tạo và xác nhận đặt phòng, tiếp nhận yêu cầu đặt phòng VIP theo thứ tự ưu tiên, làm thủ tục nhận phòng (check-in), gia hạn hoặc chuyển phòng trong thời gian lưu trú, trả phòng (check-out), lập hóa đơn và ghi nhận các giao dịch thanh toán hoặc hoàn tiền.
+
+Nếu quản lý thủ công hoặc lưu trữ rời rạc bằng danh sách phẳng thiếu cấu trúc, hệ thống dễ gặp ba nhóm vấn đề kỹ thuật cốt lõi:
+\begin{enumerate}
+    \item \textbf{Toàn vẹn ràng buộc và chống xung đột dữ liệu:} Không được phép tồn tại hai phòng trùng định danh $(\text{Tầng}, \text{Số phòng})$, hai khách hàng trùng số định danh CCCD/Hộ chiếu, hay hai đơn đặt phòng trùng khoảng ngày lưu trú $[\text{CheckIn}, \text{CheckOut})$ trên cùng một phòng.
+    \item \textbf{Hiệu năng tra cứu và xử lý theo ngữ cảnh:} Các thao tác tra cứu phòng theo $(\text{Tầng}, \text{Số phòng})$, tra cứu đơn đặt phòng theo mã \code{Booking.ID}, hoặc lấy ra yêu cầu VIP có mức ưu tiên cao nhất diễn ra lặp đi lặp lại trong quá trình vận hành; việc lựa chọn sai cấu trúc dữ liệu sẽ đẩy độ phức tạp lên bậc hai hoặc cao hơn khi dữ liệu mở rộng.
+    \item \textbf{Duy trì dữ liệu bền vững:} Trạng thái khách sạn cần được khôi phục nguyên vẹn giữa các phiên làm việc mà không mất liên kết khóa ngoại giữa khách hàng, phòng, đặt phòng, lượt lưu trú, hóa đơn và thanh toán.
+\end{enumerate}
+
+Mục tiêu của đồ án là xây dựng \textbf{Hệ thống Quản lý Khách sạn một cơ sở bằng C++} (\code{DSA\_project}), trong đó toàn bộ các cấu trúc dữ liệu lõi đều được nhóm tự thiết kế và cài đặt bằng C++17 Template thay vì thay thế bằng các container cài đặt sẵn của thư viện chuẩn (STL), đồng thời chứng minh được sự phù hợp giữa cấu trúc dữ liệu, phân tích độ phức tạp thuật toán và kết quả kiểm thử thực tế.
+
+\section{Phạm vi và yêu cầu hệ thống}
+
+Căn cứ vào phạm vi của bài toán quản lý khách sạn một cơ sở, hệ thống tập trung vào sáu nhóm nghiệp vụ trọng tâm xoay quanh tương tác giữa khách hàng và khách sạn, không mở rộng sang quản lý nhân viên. Bảng~\ref{tab:scope} tóm tắt sáu nhóm nghiệp vụ triển khai trong đồ án.
+
+\begin{table}[htbp]
+\centering
+\caption{Phạm vi sáu nhóm nghiệp vụ triển khai trong đồ án}
+\label{tab:scope}
+\fontsize{11}{13.5}\selectfont
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.9cm} L}
+\toprule
+Nhóm nghiệp vụ & Chức năng chính (đối chiếu mã nguồn thực tế) \\
+\midrule
+1. Quản lý khách hàng & Thêm, sửa, ngừng hoạt động (giữ lịch sử), tìm kiếm, lọc danh sách, xem chi tiết và lịch sử đặt phòng/lưu trú/giao dịch (\code{CustomerManagement.cpp}). \\
+\addlinespace[3pt]
+2. Quản lý loại phòng & Thêm, sửa, ngừng kinh doanh, tìm kiếm, xem bảng giá và danh sách phòng theo loại (\code{RoomTypeManagement.cpp}). \\
+\addlinespace[3pt]
+3. Quản lý phòng & Thêm, sửa, ngừng khai thác, tìm kiếm, kiểm tra trạng thái theo khoảng ngày, xem lịch sử sử dụng và cập nhật trạng thái vận hành (\code{RoomManagement.cpp}). \\
+\addlinespace[3pt]
+4. Quản lý đặt phòng & Tạo, cập nhật, xác nhận, hủy, ghi nhận đặt cọc, đánh dấu no-show, kiểm tra phòng trống (\code{BookingManagement.cpp}), cùng hàng đợi đặt phòng VIP theo mức độ ưu tiên (\code{VIPBookingQueue.cpp}). \\
+\addlinespace[3pt]
+5. Quản lý lưu trú & Check-in, check-out (tự động lập hóa đơn và áp dụng tiền cọc), gia hạn, chuyển phòng, thêm/đổi khách lưu trú (\code{StayManagement.cpp}). \\
+\addlinespace[3pt]
+6. Hóa đơn \& thanh toán & Tạo/sửa hóa đơn, ghi nhận thanh toán từng phần hoặc toàn phần, hoàn tiền gắn giao dịch gốc và tra cứu lịch sử (\code{InvoiceAndPayment.cpp}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Hướng tiếp cận và giải pháp triển khai}
+
+\subsection{Giao diện dòng lệnh (CLI)}
+
+Hệ thống sử dụng giao diện dòng lệnh console được điều phối tập trung tại \code{src/menu.cpp} và khai báo trong \code{include/ui/menu.hpp}. Người dùng tương tác thông qua một menu chính (\code{MainMenu()}) dẫn tới các menu con theo từng nghiệp vụ: Quản lý khách hàng, Quản lý phòng, Quản lý đặt phòng (có menu con mục 11 là Hàng đợi đặt phòng VIP), Quản lý lưu trú, Hóa đơn và thanh toán, và Quản lý loại phòng. Mọi dữ liệu nhập liệu (số nguyên, số thực hữu hạn, ngày chuẩn \code{YYYY-MM-DD}, xác nhận \code{y/n}) đều được kiểm tra hợp lệ qua bộ hàm hỗ trợ tại \code{include/data/ManagementHelpers.hpp} và các hàm nội bộ trong \code{BookingManagement.cpp}.
+
+\subsection{Ngôn ngữ và phương pháp lập trình}
+
+Dự án được biên dịch theo chuẩn \textbf{C++17} (\code{CMAKE\_CXX\_STANDARD 17}, tắt phần mở rộng riêng \code{CMAKE\_CXX\_EXTENSIONS OFF}) với bộ cờ cảnh báo nghiêm ngặt \code{-Wall -Wextra -Wpedantic} trên GCC/Clang (hoặc \code{/W4} trên MSVC) \cite{iso-cpp17}. Nhóm áp dụng lập trình hướng đối tượng (đóng gói trạng thái, quản lý vòng đời theo quy tắc RAII/Rule of Five) kết hợp \textbf{C++ Template} để xây dựng các cấu trúc dữ liệu tổng quát trong không gian tên \code{structure} \cite{stroustrup2013}. Toàn bộ mã nguồn nghiệp vụ được phân tách rõ thành cặp tệp tiêu đề \code{include/function/*.hpp} và tệp cài đặt \code{src/*.cpp}, chia sẻ chung một đối tượng trạng thái duy nhất thông qua hàm \code{hotel::data::GetSharedData()}.
+
+\subsection{Cơ chế lưu trữ dữ liệu bền vững}
+
+Thay vì dùng hệ quản trị cơ sở dữ liệu bên ngoài, hệ thống lưu trữ lâu dài bằng 8 tệp văn bản thuần (plain text) đặt trong thư mục \code{data/}: \code{customers.txt}, \code{room\_types.txt}, \code{rooms.txt}, \code{bookings.txt}, \code{stays.txt}, \code{invoices.txt}, \code{payments.txt} và \code{vip\_booking\_requests.txt}. Mỗi bản ghi nằm trên một dòng, các trường chuỗi được tuần tự hóa bằng \code{std::quoted} để bảo toàn khoảng trắng và dấu ngoặc kép \cite{cppreference}.
+
+Chu trình nạp và ghi thực tế trong mã nguồn diễn ra theo ba thời điểm:
+\begin{enumerate}
+    \item \textbf{Khi khởi động (\code{src/main.cpp}):} Gọi \code{storage.Load(sharedData, error)} để đọc toàn bộ 8 tệp vào bộ nhớ, đồng thời kiểm tra định dạng, khóa trùng lặp và tính hợp lệ của các tham chiếu khóa ngoại; nếu lỗi, chương trình báo lỗi và thoát ngay với mã trả về \code{1}.
+    \item \textbf{Trong khi vận hành (\code{src/menu.cpp}):} Toàn bộ thao tác nghiệp vụ đọc và cập nhật trực tiếp trên các cấu trúc dữ liệu trong bộ nhớ (\code{SharedData}); sau mỗi chức năng có khả năng làm thay đổi dữ liệu, hàm \code{FinishMenuAction(true)} gọi ngay \code{storage.Save(...)} để đồng bộ xuống đĩa.
+    \item \textbf{Khi thoát chương trình (\code{src/main.cpp}):} Gọi \code{storage.Save(sharedData, error)} một lần nữa sau khi rời \code{MainMenu()} nhằm bảo đảm tính nhất quán cuối phiên.
+\end{enumerate}
+
+\section{Kiến trúc tổng thể}
+
+Hệ thống được tổ chức theo mô hình phân tầng gọn nhẹ gồm bốn lớp tương tác trực tiếp với nhau, minh họa tại Hình~\ref{fig:system-architecture}.
+
+\input{figures/system_architecture}
+
+\begin{itemize}
+    \item \textbf{Tầng giao diện CLI (\code{main.cpp}, \code{menu.cpp}):} Điều phối luồng chương trình, hiển thị menu và gọi các hàm nghiệp vụ.
+    \item \textbf{Tầng xử lý nghiệp vụ (\code{src/*.cpp}):} Cài đặt các quy tắc miền (kiểm tra trùng lịch, sức chứa, trạng thái phòng/booking/stay, tính tiền và số dư hóa đơn).
+    \item \textbf{Tầng dữ liệu dùng chung và CTDL} (\code{SharedData.hpp}, \code{DSA/Structure/}): Định nghĩa 8 kiểu thực thể cốt lõi (\code{Customer}, \code{RoomType}, \code{Room}, \code{Booking}, \code{Stay}, \code{Invoice}, \code{Payment}, \code{VIPBookingRequest}) lưu trong cấu trúc \code{SharedData} dựa trên các lớp template tự cài đặt \code{AvlTree<T>}, \code{SingleLinkedList<T>} và sử dụng cục bộ \code{PriorityQueue<T, Compare>} khi cần xử lý ưu tiên.
+    \item \textbf{Tầng lưu trữ (\code{Storage.cpp}):} Chuyển đổi qua lại giữa đối tượng trong \code{SharedData} và 8 tệp dữ liệu trong \code{data/}.
+\end{itemize}
+
+\section{Nguyên tắc lựa chọn và tổ chức cấu trúc dữ liệu}
+
+Một nguyên tắc xuyên suốt trong thiết kế hệ thống là tách bạch hai mục đích sử dụng cấu trúc dữ liệu: \textbf{lưu trữ lâu dài trong bộ nhớ} và \textbf{xử lý nghiệp vụ theo yêu cầu truy xuất đặc thù}.
+
+\begin{summarybox}[Nguyên tắc tách biệt CTDL lưu trữ và CTDL xử lý]
+Không tồn tại một cấu trúc dữ liệu đơn lẻ nào tối ưu đồng thời cho mọi thao tác thêm, xóa, tìm kiếm theo khóa, duyệt tuần tự và trích xuất cực trị ưu tiên \cite{clrs2022}. Việc lựa chọn cấu trúc dữ liệu phải dựa trên tần suất và bản chất của từng nhóm thao tác.
+\end{summarybox}
+
+\textbf{Thứ nhất -- Cấu trúc dữ liệu phục vụ lưu trữ trong bộ nhớ (\code{SharedData}):}
+\begin{itemize}
+    \item \code{Room} và \code{Booking} là hai thực thể thường xuyên được tra cứu trực tiếp theo khóa định danh duy nhất -- cặp $(\text{Floor}, \text{RoomNumber})$ và mã \code{Booking.ID} -- ở hầu hết các quy trình đặt phòng, check-in, check-out, chuyển phòng và xác thực dữ liệu. Do đó, nhóm chọn \code{AvlTree<Room>} và \code{AvlTree<Booking>} để bảo đảm chi phí tìm kiếm, chèn và kiểm tra trùng khóa ở mức \bigo{\log n}.
+    \item Các tập hợp \code{Customer}, \code{RoomType}, \code{Stay}, \code{Invoice}, \code{Payment} và \code{VIPBookingRequest} chủ yếu được bổ sung tuần tự theo thời gian phát sinh, duyệt lọc theo nhiều thuộc tính không cố định (tên, CCCD, trạng thái, ngày) và ghi ra tệp theo thứ tự ghi nhận. Nhóm sử dụng \code{SingleLinkedList<T>} để đơn giản hóa quản lý trạng thái và tuần tự hóa dữ liệu.
+\end{itemize}
+
+\textbf{Thứ hai -- Cấu trúc dữ liệu phục vụ xử lý nghiệp vụ (chuyển đổi tức thời):}
+Trường hợp tiêu biểu được triển khai trực tiếp trong mã nguồn là mô-đun \textbf{Hàng đợi đặt phòng VIP} tại \code{src/VIPBookingQueue.cpp}. Trong \code{SharedData}, toàn bộ yêu cầu VIP (gồm cả \code{Pending}, \code{Approved}, \code{Cancelled}, \code{Rejected}) được lưu cố định trong \code{SingleLinkedList<VIPBookingRequest>} nhằm bảo toàn lịch sử đầy đủ và thuận tiện lưu tệp \code{vip\_booking\_requests.txt}. Tuy nhiên, khi người vận hành cần xem yêu cầu tiếp theo (\code{ViewNextVIPBookingRequest}), hiển thị thứ tự ưu tiên (\code{DisplayVIPBookingQueue}) hoặc duyệt yêu cầu ưu tiên cao nhất (\code{ProcessHighestPriorityRequest}), hàm nội bộ \code{BuildQueue(const SharedData \&data)} lọc các bản ghi có trạng thái \code{Pending} và chuyển đổi chúng sang cấu trúc \code{structure::PriorityQueue<QueueEntry>} được cài đặt bằng cây AVL nội bộ (minh họa tại Hình~\ref{fig:storage-vs-processing}). Cách tổ chức này giữ cấu trúc lưu trữ đơn giản, tránh đồng bộ trạng thái dư thừa khi có yêu cầu bị hủy hoặc đổi trạng thái, đồng thời vẫn đạt chi phí xây dựng hàng đợi \bigo{V \log V} và lấy cực trị \bigo{1}.
+
+\input{figures/dsa_diagrams}

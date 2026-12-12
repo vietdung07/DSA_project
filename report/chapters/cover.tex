@@ -1,0 +1,45 @@
+\begin{titlepage}
+\thispagestyle{empty}
+
+% Khung đôi theo mẫu trang bìa Đại học Bách khoa Hà Nội
+\begin{tikzpicture}[remember picture, overlay]
+    \draw[line width=2pt, color=NavyPrimary]
+        ($(current page.north west) + (2.0cm, -1.8cm)$)
+        rectangle
+        ($(current page.south east) + (-1.8cm, 1.8cm)$);
+    \draw[line width=0.6pt, color=NavyPrimary]
+        ($(current page.north west) + (2.18cm, -1.98cm)$)
+        rectangle
+        ($(current page.south east) + (-1.98cm, 1.98cm)$);
+\end{tikzpicture}
+
+\begin{center}
+    \vspace*{0.6cm}
+    {\fontsize{14}{18}\selectfont\bfseries ĐẠI HỌC BÁCH KHOA HÀ NỘI}\\[4pt]
+    {\fontsize{13}{17}\selectfont\bfseries Khoa Toán - Tin}\\[1.1cm]
+
+    \includegraphics[height=4.8cm]{figures/hust_logo.png}\\[1.1cm]
+
+    {\fontsize{15}{19}\selectfont\bfseries BÁO CÁO ĐỒ ÁN MÔN HỌC}\\[6pt]
+    {\fontsize{14}{18}\selectfont\bfseries\color{NavyPrimary} CẤU TRÚC DỮ LIỆU VÀ GIẢI THUẬT}\\[0.9cm]
+
+    {\fontsize{13}{17}\selectfont\itshape Đề tài:}\\[6pt]
+    {\fontsize{17}{22}\selectfont\bfseries\color{NavyPrimary}
+        XÂY DỰNG HỆ THỐNG QUẢN LÝ KHÁCH SẠN\\
+        MỘT CƠ SỞ BẰNG C++}\\[1.4cm]
+
+    \begin{tabular}{>{\bfseries}l l l}
+        Giảng viên hướng dẫn: & \multicolumn{2}{l}{Đặng Hữu Tú} \\[6pt]
+        Nhóm thực hiện:       & \multicolumn{2}{l}{Nhóm 3} \\[6pt]
+        Sinh viên thực hiện:  & Nguyễn Bá Việt Dũng & -- \quad 202518596 \\[3pt]
+                              & Nguyễn Nhật Nguyên  & -- \quad 202518680 \\[3pt]
+                              & Ngô Thắng Nhật Minh & -- \quad 202518664 \\[3pt]
+                              & Đàm Đức Hải         & -- \quad 202518608 \\[6pt]
+        Năm học:              & \multicolumn{2}{l}{2025--2026} \\
+    \end{tabular}
+
+    \vfill
+    {\fontsize{13}{16}\selectfont\bfseries HÀ NỘI, 12--2026}
+    \vspace*{0.4cm}
+\end{center}
+\end{titlepage}

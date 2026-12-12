@@ -1,0 +1,51 @@
+\begin{figure}[htbp]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily\footnotesize,
+    nodebox/.style={draw=NavyPrimary, fill=TintBg, rounded corners=2pt, minimum height=0.65cm, inner sep=4pt, align=center},
+    avlnode/.style={draw=NavyPrimary, fill=white, circle, minimum size=0.82cm, inner sep=1pt, align=center, thick},
+    topnode/.style={draw=NavyPrimary, fill=TintBg, circle, minimum size=0.82cm, inner sep=1pt, align=center, very thick},
+    arr/.style={-{Stealth[length=2mm]}, thick, color=NavyPrimary},
+    darr/.style={-{Stealth[length=2.2mm]}, thick, dashed, color=SlateAccent}
+]
+    % Left: SingleLinkedList<VIPBookingRequest>
+    \node[font=\bfseries\small, color=NavyPrimary] at (-4.3, 2.5) {(a) Lưu trữ: \code{SingleLinkedList<VIPBookingRequest>}};
+    \node[nodebox] (h) at (-6.9, 1.5) {\code{head}};
+    \node[nodebox] (n1) at (-5.2, 1.5) {\code{VIP-003}\\ \scriptsize Prio=3};
+    \node[nodebox] (n2) at (-3.3, 1.5) {\code{VIP-002}\\ \scriptsize Prio=1};
+    \node[nodebox] (n3) at (-1.4, 1.5) {\code{VIP-001}\\ \scriptsize Prio=1};
+    \node[font=\scriptsize, color=SlateAccent] (null1) at (-0.1, 1.5) {\code{nullptr}};
+
+    \draw[arr] (h) -- (n1);
+    \draw[arr] (n1) -- (n2);
+    \draw[arr] (n2) -- (n3);
+    \draw[arr] (n3) -- (null1);
+
+    \node[font=\scriptsize\itshape, color=SlateAccent, align=center] at (-4.2, 0.5)
+        {Lưu theo thứ tự ghi nhận; thuận tiện\\
+         duyệt tuần tự và đọc/ghi tệp \code{vip\_booking\_requests.txt}};
+
+    % Conversion arrow
+    \draw[arr, line width=1.1pt] (-0.3, 0.9) -- node[above, font=\scriptsize\bfseries] {\code{BuildQueue()}} node[below, font=\scriptsize] {\bigo{V \log V}} (1.5, 0.9);
+
+    % Right: PriorityQueue<QueueEntry> (Direct AVL Tree)
+    \node[font=\bfseries\small, color=NavyPrimary] at (4.6, 2.5) {(b) Xử lý: \code{PriorityQueue<QueueEntry>} (AVL trực tiếp)};
+    \node[avlnode] (r)  at (4.6, 1.65) {\scriptsize\code{002}\\ \tiny h=2};
+    \node[topnode] (l)  at (3.0, 0.55) {\scriptsize\code{001}\\ \tiny h=1};
+    \node[avlnode] (rg) at (6.2, 0.55) {\scriptsize\code{003}\\ \tiny h=1};
+
+    \draw[arr] (r) -- (l);
+    \draw[arr] (r) -- (rg);
+
+    \node[nodebox, fill=white, draw=SlateAccent] (tp) at (1.5, -0.35) {\code{topNode}\\ \tiny \bigo{1} \code{top()}};
+    \draw[darr] (tp.north) -- (l.south west);
+
+    \node[font=\scriptsize\itshape, color=SlateAccent, align=center] at (4.8, -0.5)
+        {Ưu tiên cao nhất nằm ở nút trái nhất;\\
+         \code{push}/\code{pop} đạt \bigo{\log n}, \code{top} đạt \bigo{1}};
+\end{tikzpicture}%
+}
+\caption{Minh họa tách biệt CTDL lưu trữ (\code{SingleLinkedList}) và CTDL xử lý ưu tiên (\code{PriorityQueue} cài đặt bằng cây AVL trực tiếp) trong \code{src/VIPBookingQueue.cpp}}
+\label{fig:storage-vs-processing}
+\end{figure}

@@ -1,0 +1,120 @@
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.86\linewidth,
+    height=5.0cm,
+    xlabel={Số phần tử $n$},
+    ylabel={Thời gian trung vị (ms)},
+    title={\footnotesize\bfseries (a) \code{AvlTree} vs \code{std::set} (Insert)},
+    grid=major,
+    grid style={dashed, BorderGray},
+    legend pos=north west,
+    legend style={font=\scriptsize, draw=BorderGray},
+    tick label style={font=\scriptsize},
+    label style={font=\footnotesize},
+    scaled x ticks=false,
+    xtick={10000, 50000, 100000},
+    xticklabels={10k, 50k, 100k}
+]
+\addplot[color=NavyPrimary, mark=*, thick] table[col sep=comma, x=n, y=avl_insert_ms]{tests/bench_avl.csv};
+\addlegendentry{\code{AvlTree::insert}}
+\addplot[color=SlateAccent, mark=square*, dashed, thick] table[col sep=comma, x=n, y=set_insert_ms]{tests/bench_avl.csv};
+\addlegendentry{\code{std::set::insert}}
+\end{axis}
+\end{tikzpicture}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.86\linewidth,
+    height=5.0cm,
+    xlabel={Số phần tử $n$},
+    ylabel={Thời gian 10.000 truy vấn (ms)},
+    title={\footnotesize\bfseries (b) \code{AvlTree} vs \code{std::set} (Search)},
+    grid=major,
+    grid style={dashed, BorderGray},
+    ymin=0.1, ymax=0.82,
+    legend pos=south east,
+    legend style={font=\scriptsize, draw=BorderGray},
+    tick label style={font=\scriptsize},
+    label style={font=\footnotesize},
+    scaled x ticks=false,
+    xtick={10000, 50000, 100000},
+    xticklabels={10k, 50k, 100k}
+]
+\addplot[color=NavyPrimary, mark=*, thick] table[col sep=comma, x=n, y=avl_search_ms]{tests/bench_avl.csv};
+\addlegendentry{\code{AvlTree::contains}}
+\addplot[color=SlateAccent, mark=square*, dashed, thick] table[col sep=comma, x=n, y=set_search_ms]{tests/bench_avl.csv};
+\addlegendentry{\code{std::set::count}}
+\end{axis}
+\end{tikzpicture}
+\end{subfigure}
+
+\vspace{6pt}
+
+\begin{subfigure}[b]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.86\linewidth,
+    height=5.0cm,
+    xlabel={Số phần tử $n$},
+    ylabel={Thời gian trung vị (ms)},
+    title={\footnotesize\bfseries (c) \code{PriorityQueue} (AVL) vs \code{std::priority\_queue}},
+    grid=major,
+    grid style={dashed, BorderGray},
+    ymax=28,
+    legend pos=north west,
+    legend style={font=\scriptsize, draw=BorderGray},
+    tick label style={font=\scriptsize},
+    label style={font=\footnotesize},
+    scaled x ticks=false,
+    xtick={10000, 50000, 100000},
+    xticklabels={10k, 50k, 100k}
+]
+\addplot[color=NavyPrimary, mark=*, thick] table[col sep=comma, x=n, y=custom_push_ms]{tests/bench_pq.csv};
+\addlegendentry{Custom \code{PQ::push}}
+\addplot[color=NavyPrimary, mark=triangle*, dotted, thick] table[col sep=comma, x=n, y=custom_pop_ms]{tests/bench_pq.csv};
+\addlegendentry{Custom \code{PQ::pop}}
+\addplot[color=SlateAccent, mark=square*, dashed, thick] table[col sep=comma, x=n, y=std_push_ms]{tests/bench_pq.csv};
+\addlegendentry{\code{std::pq::push}}
+\addplot[color=SlateAccent, mark=diamond*, dashdotted, thick] table[col sep=comma, x=n, y=std_pop_ms]{tests/bench_pq.csv};
+\addlegendentry{\code{std::pq::pop}}
+\end{axis}
+\end{tikzpicture}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.86\linewidth,
+    height=5.0cm,
+    xlabel={Số phần tử $n$},
+    ylabel={Thời gian trung vị (ms)},
+    title={\footnotesize\bfseries (d) \code{SingleLinkedList} (\code{pushBack} vs \code{pushFront})},
+    grid=major,
+    grid style={dashed, BorderGray},
+    legend pos=north west,
+    legend style={font=\scriptsize, draw=BorderGray},
+    tick label style={font=\scriptsize},
+    label style={font=\footnotesize},
+    scaled x ticks=false,
+    xtick={1000, 5000, 10000, 20000},
+    xticklabels={1k, 5k, 10k, 20k}
+]
+\addplot[color=NavyPrimary, mark=*, thick] table[col sep=comma, x=n, y=sll_push_back_ms]{tests/bench_lists.csv};
+\addlegendentry{\code{SLL::pushBack} \bigo{n^2}}
+\addplot[color=SlateAccent, mark=square*, dashed, thick] table[col sep=comma, x=n, y=sll_push_front_ms]{tests/bench_lists.csv};
+\addlegendentry{\code{SLL::pushFront} \bigo{n}}
+\end{axis}
+\end{tikzpicture}
+\end{subfigure}
+\caption{Biểu đồ đối chiếu thực nghiệm hiệu năng các cấu trúc dữ liệu tự cài đặt (trung vị 5 lượt chạy, biên dịch \code{g++ 16.2.0 -O2})}
+\label{fig:perf-benchmarks}
+\end{figure}

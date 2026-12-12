@@ -1,0 +1,143 @@
+\chapter{Kiểm thử và đánh giá kết quả}
+\label{ch:testing}
+
+\section{Môi trường kiểm thử}
+
+Toàn bộ các ca kiểm thử chức năng, kiểm thử toàn vẹn dữ liệu và đo đạc hiệu năng trong chương này đều được biên dịch và thực thi trực tiếp trên cấu hình thực tế ghi nhận tại Bảng~\ref{tab:test-env}. Hai chương trình độc lập \code{report/tests/test\_suite.cpp} và \code{report/tests/benchmark\_dsa.cpp} được đặt hoàn toàn trong thư mục \code{report/tests/} mà không thay đổi mã nguồn chính của dự án.
+
+\begin{table}[htbp]
+\centering
+\caption{Thông số môi trường phần cứng và phần mềm thực nghiệm}
+\label{tab:test-env}
+\fontsize{11}{13.5}\selectfont
+\begin{tabularx}{\textwidth}{>{\bfseries}p{4.2cm} L}
+\toprule
+Thành phần & Thông số thực tế đo nhận trên máy kiểm thử \\
+\midrule
+Hệ điều hành & Microsoft Windows 10 Pro (64-bit) \\
+Bộ vi xử lý (CPU) & 11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00\,GHz (4 nhân / 8 luồng) \\
+Bộ nhớ RAM & 15.73\,GB \\
+Trình biên dịch & GCC \code{g++ 16.2.0} (MSYS2 UCRT64) \\
+Chuẩn ngôn ngữ \& Build & C++17 (\code{-std=c++17}), CMake 3.29.2 + Ninja \\
+Cờ biên dịch kiểm thử & \code{-std=c++17 -O2 -Wall -Wextra -Wpedantic} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Kiểm thử tính đúng đắn của cấu trúc dữ liệu}
+
+Chương trình \code{report/tests/test\_suite.cpp} kiểm tra cả 3 cấu trúc dữ liệu tự cài đặt được sử dụng trong hệ thống thông qua 3 nhóm ca kiểm thử cốt lõi (tập trung vào trường hợp biên, bất biến cấu trúc và quản lý bộ nhớ độc lập khi sao chép/di chuyển):
+\begin{itemize}
+    \item \textbf{\code{TC-DSA-01} (\code{SingleLinkedList<int>}):} Kiểm tra khởi tạo rỗng, ngoại lệ \code{std::out\_of\_range} khi gọi \code{front()} trên danh sách rỗng, thao tác 1 phần tử, chèn đầu/giữa/cuối, tìm kiếm, xóa và sao chép sâu độc lập.
+    \item \textbf{\code{TC-DSA-02} (\code{AvlTree<CountedKey>}):} Xác minh cả 4 phép quay mất cân bằng \textbf{LL} (\code{30, 20, 10}), \textbf{RR} (\code{10, 20, 30}), \textbf{LR} (\code{30, 10, 20}), \textbf{RL} (\code{10, 30, 20}), tiếp theo là 5.000 thao tác chèn/xóa ngẫu nhiên đối chiếu từng phần tử với \code{std::set<int>}. Sau 5.000 bước, cây còn $n = 660$ nút, chiều sâu truy vấn tối đa ước lượng từ số phép so sánh là $11 \le \lfloor 1.4404\log_2(662) \rfloor = 13$, khớp chặt cận lý thuyết AVL \cite{clrs2022}.
+    \item \textbf{\code{TC-DSA-03} (\code{PriorityQueue} AVL trực tiếp):} Kiểm tra bảo vệ hàng đợi rỗng (in lỗi ra \code{std::cerr} và không dừng đột ngột), thứ tự ưu tiên 3 cấp (\code{priority} $\rightarrow$ \code{date} $\rightarrow$ \code{id}) giống \code{VIPBookingQueue}, và hàng đợi cực tiểu với \code{std::greater<int>} trên 5.000 phần tử chèn theo thứ tự giảm dần.
+\end{itemize}
+
+\section{Kiểm thử ràng buộc nghiệp vụ}
+
+Bốn kịch bản nghiệp vụ tích hợp trong \code{report/tests/test\_suite.cpp} mô phỏng luồng nhập liệu console vào trực tiếp các hàm nghiệp vụ tại \code{src/*.cpp} trên một thư mục làm việc tạm:
+\begin{itemize}
+    \item \textbf{\code{TC-BIZ-01} (Duy nhất khóa phòng và khách hàng):} Chặn thêm phòng trùng cặp $(\text{Floor}, \text{RoomNumber}) = (1, 101)$ trong \code{AvlTree<Room>} và chặn thêm khách hàng trùng số CCCD trong \code{SingleLinkedList<Customer>}.
+    \item \textbf{\code{TC-BIZ-02} (Chống trùng lịch và đặt kế tiếp):} Tạo booking trên phòng \code{1-101} giai đoạn $[\text{today}, \text{today}+3)$; xác minh yêu cầu chồng lấn $[\text{today}+1, \text{today}+5)$ bị từ chối, trong khi yêu cầu kế tiếp tại điểm tiếp giáp $[\text{today}+3, \text{today}+5)$ được chấp nhận đúng quy ước nửa mở $[\text{checkIn}, \text{checkOut})$.
+    \item \textbf{\code{TC-BIZ-03} (Vòng đời lưu trú -- hóa đơn -- thanh toán):} Thực thi tuần tự \code{ConfirmBooking} $\rightarrow$ \code{RecordDeposit} (500.000) $\rightarrow$ \code{CheckIn} (2 khách, phòng \code{1-101} chuyển \code{Occupied}) $\rightarrow$ \code{TransferRoom} sang \code{1-102} (phòng \code{1-101} về \code{Available}, \code{1-102} sang \code{Occupied}) $\rightarrow$ \code{CheckOut} (tạo hóa đơn trạng thái \code{PartiallyPaid} do đã áp dụng tiền cọc) $\rightarrow$ \code{RecordPayment} (700.000, hóa đơn sang \code{Paid}) $\rightarrow$ \code{RefundPayment} (200.000, hóa đơn quay về \code{PartiallyPaid}).
+    \item \textbf{\code{TC-BIZ-04} (Hàng đợi VIP):} Thêm một yêu cầu mức ưu tiên 3, một yêu cầu mức 1 và một yêu cầu mức 1 đã quá hạn; gọi \code{ProcessHighestPriorityRequest} xác minh hệ thống tự động từ chối yêu cầu quá hạn (\code{Rejected}), duyệt yêu cầu hợp lệ mức 1 (\code{Approved} và tạo booking xác nhận) trước yêu cầu mức 3 (\code{Pending}).
+\end{itemize}
+
+\section{Kiểm thử tính toàn vẹn dữ liệu}
+
+Quy trình kiểm thử toàn vẹn dữ liệu được thực thi theo đúng 7 bước chuẩn: (1) sao chép bộ dữ liệu mẫu \code{data/} sang thư mục tạm, (2) gọi \code{Storage::Load} nạp 8 tệp vào bộ nhớ, (3) thực hiện chuỗi thao tác thêm/sửa/chuyển phòng/thanh toán/hoàn tiền/duyệt VIP, (4) gọi \code{Storage::Save} ghi toàn bộ xuống 8 tệp, (5) khởi tạo đối tượng \code{SharedData} hoàn toàn mới mô phỏng khởi động lại chương trình, (6) gọi \code{Storage::Load} khôi phục lại, và (7) đối chiếu số lượng bản ghi cùng kiểm thử từ chối tệp lỗi khóa ngoại (chèn thêm một dòng hóa đơn tham chiếu mã \code{ST-NOEXIST} không tồn tại vào \code{invoices.txt}).
+
+Bảng~\ref{tab:test-summary} tổng hợp kết quả thực thi thực tế của toàn bộ 9 ca kiểm thử trong \code{report/tests/test\_suite.cpp}; cả 9/9 ca đều đạt (\code{PASS}) với mã thoát \code{0} và không phát sinh cảnh báo biên dịch nào.
+
+\begin{table}[htbp]
+\centering
+\caption{Tổng hợp kết quả kiểm thử tính đúng đắn, nghiệp vụ và toàn vẹn dữ liệu (\code{test\_suite.cpp})}
+\label{tab:test-summary}
+\fontsize{10.5}{13}\selectfont
+\begin{tabularx}{\textwidth}{>{\ttfamily}p{2.1cm} p{1.9cm} L C{1.4cm}}
+\toprule
+\normalfont\bfseries Mã ca & \bfseries Nhóm & \bfseries Nội dung kiểm thử & \bfseries Kết quả \\
+\midrule
+TC-DSA-01 & CTDL & \code{SingleLinkedList}: biên rỗng, CRUD, sao chép sâu & PASS \\
+TC-DSA-02 & CTDL & \code{AvlTree}: 4 phép quay + 5.000 bước ngẫu nhiên ($h \le 13$) & PASS \\
+TC-DSA-03 & CTDL & \code{PriorityQueue} (AVL trực tiếp): rỗng, VIP 3 khóa, 5.000 phần tử & PASS \\
+TC-BIZ-01 & Nghiệp vụ & Chặn trùng phòng \code{AvlTree<Room>} và trùng CCCD khách & PASS \\
+TC-BIZ-02 & Nghiệp vụ & Chặn đặt phòng chồng lấn, cho phép đặt kế tiếp & PASS \\
+TC-BIZ-03 & Nghiệp vụ & Tính nhất quán Room/Booking/Stay/Invoice/Payment & PASS \\
+TC-BIZ-04 & Nghiệp vụ & Hàng đợi VIP: từ chối quá hạn, duyệt mức 1 trước mức 3 & PASS \\
+TC-INT-01 & Toàn vẹn & Chu trình Load $\rightarrow$ Save $\rightarrow$ Reload trên \code{data/} mẫu & PASS \\
+TC-INT-02 & Toàn vẹn & Khôi phục sau biến đổi dữ liệu \& từ chối khóa ngoại lỗi & PASS \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Kiểm thử hiệu năng}
+
+Chương trình đo đạc độc lập \code{report/tests/benchmark\_dsa.cpp} được biên dịch với cờ \code{-O2}, tách hoàn toàn bước sinh dữ liệu ngẫu nhiên ra khỏi đoạn đo bằng \code{std::chrono::steady\_clock}, không in console trong quá trình đo, và lấy giá trị \textbf{trung vị (median)} qua 5 lượt chạy (3 lượt cho danh sách liên kết).
+
+Bốn quy mô chuẩn \textbf{D1 = 1.000}, \textbf{D2 = 10.000}, \textbf{D3 = 50.000}, \textbf{D4 = 100.000} được áp dụng cho các cấu trúc logarit (\code{AvlTree} và \code{PriorityQueue}). Đối với \code{SingleLinkedList::pushBack} có tổng chi phí \bigo{n^2} khi chèn $n$ phần tử, quy mô được điều chỉnh về $n \in \{1.000, 5.000, 10.000, 20.000\}$ phù hợp thực tế đo đạc. Các cấu trúc thư viện chuẩn \code{std::set<int>} (cây Đỏ--Đen) và \code{std::priority\_queue<int>} (đống nhị phân trên \code{std::vector}) chỉ được dùng làm \textbf{mốc đối chứng (baseline)} hiệu năng, không thay thế phần cài đặt của nhóm.
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả đo hiệu năng \code{AvlTree<int>} đối chiếu với \code{std::set<int>} (trung vị 5 lượt, đơn vị: ms)}
+\label{tab:bench-avl}
+\fontsize{10.5}{13}\selectfont
+\begin{tabularx}{\textwidth}{r *{7}{>{\raggedleft\arraybackslash}X}}
+\toprule
+\bfseries $n$ & \bfseries AVL Ins & \bfseries \code{set} Ins & \bfseries AVL Find (10k) & \bfseries \code{set} Find (10k) & \bfseries AVL Rem (10k) & \bfseries \code{set} Rem (10k) & \bfseries AVL Inorder \\
+\midrule
+1.000   &  0,1998 &  0,1438 & 0,1983 & 0,2422 & 0,0809 & 0,0657 & 0,0012 \\
+10.000  &  2,1757 &  1,3820 & 0,3869 & 0,5131 & 1,4770 & 1,1556 & 0,0329 \\
+50.000  & 11,1997 &  8,7405 & 0,7213 & 0,6626 & 1,8913 & 1,6746 & 0,2870 \\
+100.000 & 33,1878 & 29,8277 & 0,5344 & 0,6870 & 2,4559 & 4,2453 & 0,6263 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả đo hiệu năng \code{PriorityQueue<int>} (AVL trực tiếp) đối chiếu với \code{std::priority\_queue<int>} (trung vị 5 lượt, đơn vị: ms)}
+\label{tab:bench-pq-stq}
+\fontsize{10.5}{13}\selectfont
+\begin{tabularx}{\textwidth}{r *{4}{>{\raggedleft\arraybackslash}X}}
+\toprule
+\bfseries $n$ & \bfseries Custom PQ Push & \bfseries \code{std::pq} Push & \bfseries Custom PQ Pop & \bfseries \code{std::pq} Pop \\
+\midrule
+1.000   &  0,2532 & 0,0087 & 0,0667 & 0,0235 \\
+10.000  &  2,9712 & 0,2133 & 1,0481 & 0,3829 \\
+50.000  & 19,0302 & 0,6679 & 5,4370 & 2,2487 \\
+100.000 & 22,9288 & 1,3071 & 7,4791 & 4,3937 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả đo hiệu năng các thao tác chính trên \code{SingleLinkedList<int>} (đơn vị: ms)}
+\label{tab:bench-lists}
+\fontsize{10.5}{13}\selectfont
+\begin{tabularx}{\textwidth}{r *{4}{>{\raggedleft\arraybackslash}X}}
+\toprule
+\bfseries $n$ & \bfseries \code{pushFront} (n lần) & \bfseries \code{pushBack} (n lần) & \bfseries \code{traverse} (1 lượt) & \bfseries \code{search} (1k truy vấn) \\
+\midrule
+1.000  & 0,1613 &   0,6958 & 0,0013 &  0,8079 \\
+5.000  & 0,2950 &  25,6875 & 0,0173 & 10,0776 \\
+10.000 & 0,4487 & 108,0870 & 0,0258 & 20,1431 \\
+20.000 & 1,3758 & 439,6350 & 0,0577 & 41,4012 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Đối chiếu lý thuyết và thực nghiệm}
+
+Hình~\ref{fig:perf-benchmarks} trực quan hóa xu hướng tăng trưởng thời gian chạy từ Bảng~\ref{tab:bench-avl}, Bảng~\ref{tab:bench-pq-stq} và Bảng~\ref{tab:bench-lists}.
+
+\input{figures/perf_charts}
+
+Từ số liệu đo đạc thực tế, bốn nhận xét kỹ thuật quan trọng khớp chặt với phân tích lý thuyết ở Chương~\ref{ch:dsa} và Chương~\ref{ch:analysis}:
+\begin{enumerate}
+    \item \textbf{\code{AvlTree} đạt đúng chuẩn \bigo{\log n} và cạnh tranh trực tiếp với \code{std::set}:} Khi $n$ tăng gấp 100 lần (từ 1.000 lên 100.000), thời gian thực hiện 10.000 phép tra cứu \code{contains} chỉ tăng từ 0,198\,ms lên 0,534\,ms (xấp xỉ $2{,}7\times$, phù hợp tỷ số $\log_2(10^5)/\log_2(10^3) \approx 1{,}67$ cộng ảnh hưởng hụt cache L2/L3). Ở $n = 100.000$, \code{AvlTree} thậm chí tìm kiếm nhanh hơn \code{std::set} (0,534\,ms so với 0,687\,ms) vì cân bằng AVL giữ chiều cao chặt hơn cây Đỏ--Đen ($1{,}44\log_2 n$ so với $2\log_2 n$) \cite{weiss2014}.
+    \item \textbf{\code{PriorityQueue} (AVL trực tiếp) mở rộng trơn tru theo \bigo{n\log n}:} Chèn 100.000 phần tử ngẫu nhiên chỉ mất 22,93\,ms và rút cạn toàn bộ 100.000 phần tử mất 7,48\,ms (tốc độ \code{pop} nhanh hơn \code{push} gấp 3 lần vì \code{removeMin} đi thẳng dọc biên trái với 0 phép so sánh). So với \code{std::priority\_queue}, thời gian chèn có hằng số lớn hơn do cấu trúc nút cấp phát động trên heap kém tận dụng bộ nhớ đệm CPU hơn mảng liên tiếp của đống nhị phân, song hoàn toàn đáp ứng thừa yêu cầu thời gian thực cho hàng đợi đặt phòng VIP.
+    \item \textbf{Tác động rõ rệt của việc thiếu con trỏ \code{tail} trên \code{SingleLinkedList}:} Với \code{SingleLinkedList::pushBack}, khi tăng $n$ gấp đôi từ 10.000 lên 20.000, thời gian tăng từ 108,09\,ms lên 439,64\,ms (gấp $4{,}07\times$), khẳng định thực nghiệm độ phức tạp \bigo{n^2} đã chứng minh ở Chương~\ref{ch:dsa}. Trong khi đó \code{SingleLinkedList::pushFront} có độ phức tạp \bigo{1} mỗi lần chèn nên chèn 20.000 phần tử chỉ mất 1,38\,ms (nhanh hơn $319\times$ so với \code{pushBack}).
+    \item \textbf{Chênh lệch giữa tra cứu tuyến tính và tra cứu cây cân bằng:} Thực hiện 1.000 truy vấn \code{SingleLinkedList::search} trên 20.000 phần tử tốn 41,40\,ms (tăng gấp đôi khi $n$ gấp đôi -- đúng tuyến tính \bigo{n}), trong khi \code{AvlTree::contains} thực hiện nhiều gấp 10 lần số truy vấn (10.000 truy vấn) trên tập dữ liệu lớn gấp 5 lần (100.000 phần tử) chỉ mất 0,53\,ms. Điều này chứng minh trực tiếp giá trị của quyết định dùng \code{AvlTree} cho \code{Room} và \code{Booking}.
+\end{enumerate}

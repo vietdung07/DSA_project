@@ -1,0 +1,47 @@
+% ============================================================================
+% BÁO CÁO ĐỒ ÁN MÔN CẤU TRÚC DỮ LIỆU VÀ GIẢI THUẬT
+% Đề tài: Xây dựng Hệ thống Quản lý Khách sạn một cơ sở bằng C++
+% Biên dịch: xelatex -> biber -> xelatex -> xelatex
+% ============================================================================
+\RequirePackage{fix-cm}
+\documentclass[a4paper,12pt,oneside,openany]{report}
+
+\input{preamble}
+
+\begin{document}
+
+% ---------- Trang bìa ----------
+\input{chapters/cover}
+
+% ---------- Phần đầu tài liệu (đánh số La Mã) ----------
+\clearpage
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+
+% ---------- Nội dung chính (đánh số Ả Rập) ----------
+\clearpage
+\pagenumbering{arabic}
+
+\input{chapters/chapter1}
+\clearpage
+\input{chapters/chapter2}
+\clearpage
+\input{chapters/chapter3}
+\clearpage
+\input{chapters/chapter4}
+\clearpage
+\input{chapters/conclusion}
+
+% ---------- Tài liệu tham khảo ----------
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{TÀI LIỆU THAM KHẢO}
+\begin{english}
+\printbibliography[title={TÀI LIỆU THAM KHẢO}]
+\end{english}
+
+\end{document}

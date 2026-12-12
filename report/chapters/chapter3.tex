@@ -1,0 +1,299 @@
+\chapter{Phân tích độ phức tạp các thuật toán}
+\label{ch:analysis}
+
+\section{Quy ước phân tích}
+
+Các phép phân tích trong chương này tuân thủ năm quy ước thống nhất theo lý thuyết thuật toán tiêu chuẩn \cite{clrs2022}:
+\begin{enumerate}
+    \item Biểu diễn bằng ký hiệu Big-O (\bigo{\cdot}) cho \textbf{cận trên trường hợp xấu nhất}.
+    \item Các phép toán số học sơ cấp, gán giá trị, so sánh số học, thao tác định dạng ngày chuẩn 10 ký tự \code{YYYY-MM-DD} (\code{IsValidDate}, \code{DateOrdinal}, \code{NightsBetween}) và truy cập trường cấu trúc được xem là \bigo{1}.
+    \item So sánh các mã định danh sinh tự động có độ dài cố định (ví dụ \code{BK-YYYYMMDD-0001}, \code{C-YYYYMMDD-0001}) được tính \bigo{1} trong các hàm tra cứu khóa; riêng các phép tìm kiếm chuỗi con trên chuỗi văn bản tùy ý (họ tên, email, địa chỉ) giữ nguyên biến độ dài chuỗi.
+    \item Không tính số lần người dùng nhập sai và phải nhập lại trên console (xét một lượt nhập hợp lệ).
+    \item Phân biệt rạch ròi giữa độ phức tạp của một thao tác đơn lẻ trên cấu trúc dữ liệu (đã tổng hợp ở Chương~\ref{ch:dsa}) và độ phức tạp tổng hợp của toàn bộ chức năng nghiệp vụ.
+\end{enumerate}
+
+Các biến kích thước sử dụng xuyên suốt chương gồm:
+\begin{itemize}[nosep]
+    \item $N$: số khách hàng trong \code{data.customers}.
+    \item $T_r$: số loại phòng trong \code{data.roomTypes}.
+    \item $R$: số phòng trong \code{data.rooms}.
+    \item $B$: số đặt phòng trong \code{data.bookings}.
+    \item $S$: số lượt lưu trú trong \code{data.stays}; $G$: số khách tối đa trong một lượt lưu trú ($G \le \text{Capacity}$).
+    \item $I$: số hóa đơn trong \code{data.invoices}.
+    \item $P$: số giao dịch thanh toán/hoàn tiền trong \code{data.payments}.
+    \item $V$: số yêu cầu VIP trong \code{data.vipBookingRequests}; $V_p \le V$ là số yêu cầu ở trạng thái \code{Pending}.
+    \item $L_c, L_q$: độ dài chuỗi hồ sơ ghép và độ dài chuỗi từ khóa tìm kiếm.
+\end{itemize}
+
+\section{Phân tích các hàm hỗ trợ}
+
+Mục này tóm tắt các hàm nội bộ thường xuyên được gọi trong các mô-đun nghiệp vụ (không bao gồm các hàm Save/Load và các hàm phụ trợ trực tiếp của quá trình lưu trữ).
+
+\helperitem{\textbf{1. \code{FindCustomer(data, identifier)}} --- \emph{trong các mô-đun Customer, Booking, Stay, Invoice, VIP}}
+\begin{itemize}[nosep]
+    \item \emph{Chức năng:} Tìm khách hàng khớp mã \code{ID} hoặc \code{IdentityNumber}.
+    \item \emph{Input / Output:} Tham chiếu \code{SharedData} và chuỗi \code{identifier} / Con trỏ \code{Customer*} (hoặc \code{nullptr}).
+    \item \emph{Thay đổi trạng thái:} Không.
+    \item \emph{Độ phức tạp:} \bigo{N}, do \code{data.customers.traverse} duyệt trọn vẹn toàn bộ $N$ phần tử của \code{SingleLinkedList<Customer>} (không dừng sớm).
+\end{itemize}
+
+\helperitem{\textbf{2. \code{FindRoom(data, key)} và \code{FindBooking(bookings, id)}} (\code{RoomManagement.cpp}, \code{BookingManagement.cpp}, \code{StayManagement.cpp}, \code{VIPBookingQueue.cpp})}
+\begin{itemize}[nosep]
+    \item \emph{Chức năng:} Tra cứu trực tiếp phòng theo cặp $(\text{Floor}, \text{RoomNumber})$ hoặc booking theo mã \code{ID}.
+    \item \emph{Input / Output:} Dữ liệu dùng chung và khóa tra cứu / Con trỏ \code{Room*} hoặc \code{Booking*}.
+    \item \emph{Thay đổi trạng thái:} Không.
+    \item \emph{Độ phức tạp:} \bigo{\log R} cho \code{FindRoom} và \bigo{\log B} cho \code{FindBooking} nhờ hàm \code{find()} trên \code{AvlTree}.
+\end{itemize}
+
+\helperitem{\textbf{3. \code{FindStay}, \code{FindInvoice} và \code{FindPayment}} (\code{Stay}, \code{InvoiceAndPayment})}
+\begin{itemize}[nosep]
+    \item \emph{Chức năng:} Tra cứu lượt lưu trú, hóa đơn hoặc giao dịch thanh toán theo mã.
+    \item \emph{Input / Output:} \code{SharedData} và chuỗi \code{id} / Con trỏ tới bản ghi tương ứng.
+    \item \emph{Thay đổi trạng thái:} Không.
+    \item \emph{Độ phức tạp:} Lần lượt là \bigo{S}, \bigo{I} và \bigo{P} do duyệt tuyến tính \code{SingleLinkedList}.
+\end{itemize}
+
+\helperitem{\textbf{4. \code{PriceForRoom(data, room)} và \code{RoomTypeIsActive(data, id)}} (\code{Booking}, \code{Room}, \code{Stay})}
+\begin{itemize}[nosep]
+    \item \emph{Chức năng:} Xác định đơn giá mỗi đêm (ưu tiên \code{room.PricePerNight > 0}, nếu bằng 0 lấy \code{BasePrice} của loại phòng) và kiểm tra trạng thái hoạt động của loại phòng.
+    \item \emph{Input / Output:} \code{SharedData}, thông tin phòng/mã loại phòng / Giá trị \code{double} hoặc \code{bool}.
+    \item \emph{Thay đổi trạng thái:} Không.
+    \item \emph{Độ phức tạp:} \bigo{T_r} trong trường hợp xấu nhất khi phải duyệt \code{data.roomTypes}.
+\end{itemize}
+
+\helperitem{\textbf{5. \code{StayReservedUntil(data, stay)}} (\code{BookingManagement.cpp}, \code{RoomManagement.cpp}, \code{StayManagement.cpp}, \code{VIPBookingQueue.cpp})}
+\begin{itemize}[nosep]
+    \item \emph{Chức năng:} Xác định mốc ngày phòng vẫn đang bị giữ bởi một lượt lưu trú (dựa vào \code{ActualCheckOut}, hoặc \code{max(booking->CheckOutDate, Today())}).
+    \item \emph{Input / Output:} \code{SharedData} và \code{Stay} / Chuỗi ngày \code{YYYY-MM-DD}.
+    \item \emph{Thay đổi trạng thái:} Không.
+    \item \emph{Độ phức tạp:} \bigo{\log B}, do tìm kiếm qua \code{data.bookings.find(probe)} trên \code{AvlTree<Booking>}.
+\end{itemize}
+
+\helperitem{\textbf{6. \code{AvailableRooms(data, checkIn, checkOut, minCap, exclID)}} (\code{Booking})}
+\begin{itemize}[nosep]
+    \item \emph{Chức năng:} Tìm tất cả các phòng đủ điều kiện khai thác, đủ sức chứa, có giá dương và không trùng lịch với mọi booking giữ phòng cũng như mọi lượt lưu trú đang mở trong khoảng $[\text{checkIn}, \text{checkOut})$.
+    \item \emph{Input / Output:} \code{SharedData}, khoảng ngày, sức chứa tối thiểu, mã booking loại trừ / Danh sách \code{SingleLinkedList<RoomKey>}.
+    \item \emph{Thay đổi trạng thái:} Không.
+    \item \emph{Độ phức tạp:} \bigo{R(T_r + B + S\log B + R)}. Với mỗi phòng trong $R$ phòng (duyệt \code{rooms.inorder}), hàm kiểm tra loại phòng và giá (\bigo{T_r}), duyệt toàn bộ $B$ booking (\bigo{B}), duyệt toàn bộ $S$ stay (mỗi stay đang mở trên phòng gọi \code{StayReservedUntil} tốn \bigo{\log B}, tổng xấu nhất \bigo{S\log B}), và cuối cùng gọi \code{available.pushBack(key)} trên \code{SingleLinkedList} không có \code{tail} (tổng chi phí chèn $k \le R$ phần tử là $\sum_{i=0}^{k-1} \bigo{i} = \bigo{R^2}$).
+\end{itemize}
+
+\helperitem{\textbf{7. \code{NewBookingID(bookings)} và nhóm hàm \code{NewCustomerID}, \code{NewStayID}, \code{NewInvoiceID}, \code{NewPaymentID}}}
+\begin{itemize}[nosep]
+    \item \emph{Chức năng:} Sinh mã định danh duy nhất theo mẫu tiền tố + ngày hiện tại + số thứ tự tăng dần từ 1.
+    \item \emph{Input / Output:} Container dữ liệu tương ứng / Chuỗi mã mới chưa tồn tại.
+    \item \emph{Thay đổi trạng thái:} Không.
+    \item \emph{Độ phức tạp:} \code{NewBookingID} kiểm tra trùng trên \code{AvlTree<Booking>} (\bigo{\log B} mỗi ứng viên), xấu nhất khi cả $B$ booking cùng ngày tốn \bigo{B\log B}. Các hàm \code{NewCustomerID}, \code{NewStayID}, \code{NewInvoiceID}, \code{NewPaymentID} kiểm tra trùng bằng duyệt tuyến tính \code{SingleLinkedList}, nên trong trường hợp xấu nhất khi toàn bộ bản ghi cùng ngày có cận trên lần lượt là \bigo{N^2}, \bigo{S^2}, \bigo{I^2}, \bigo{P^2}.
+\end{itemize}
+
+\helperitem{\textbf{8. \code{PaidAmount}, \code{InvoiceBalance} và \code{CalculateStatus}} (\code{InvoiceAndPayment.cpp})}
+\begin{itemize}[nosep]
+    \item \emph{Chức năng:} Tính tổng thu ròng (thu trừ hoàn), số dư còn phải thu và trạng thái thanh toán hiện thời của một hóa đơn.
+    \item \emph{Input / Output:} \code{SharedData} và hóa đơn / Số thực \code{double} hoặc \code{InvoiceStatus}.
+    \item \emph{Thay đổi trạng thái:} Không.
+    \item \emph{Độ phức tạp:} \bigo{P}, do duyệt toàn bộ \code{data.payments}.
+\end{itemize}
+
+\helperitem{\textbf{9. \code{BuildQueue(data)}} (\code{VIPBookingQueue.cpp})}
+\begin{itemize}[nosep]
+    \item \emph{Chức năng:} Chuyển đổi các yêu cầu VIP đang ở trạng thái \code{Pending} từ \code{SingleLinkedList<VIPBookingRequest>} sang \code{PriorityQueue<QueueEntry>}.
+    \item \emph{Input / Output:} \code{SharedData} / Đối tượng \code{PriorityQueue<QueueEntry>}.
+    \item \emph{Thay đổi trạng thái:} Không.
+    \item \emph{Độ phức tạp:} \bigo{V + V_p\log V_p} (hay \bigo{V\log V} khi $V_p = \Theta(V)$), vì duyệt qua $V$ nút danh sách liên kết và thực hiện $V_p$ phép \code{push} có chi phí \bigo{\log V_p} trên cây AVL nội bộ của \code{PriorityQueue}.
+\end{itemize}
+
+\section{Phân tích các chức năng chính trên menu}
+
+\subsection{Tìm kiếm khách hàng}
+
+\begin{algobox}[Hàm \code{void SearchCustomer()} --- \code{src/CustomerManagement.cpp}]
+\textbf{A. Mô tả chức năng:}
+\begin{itemize}[nosep]
+    \item \emph{Input:} Chuỗi từ khóa tìm kiếm \code{query} (độ dài $L_q$).
+    \item \emph{Output:} In danh sách hồ sơ khách hàng khớp không phân biệt hoa/thường trên bất kỳ trường nào (\code{ID}, \code{FullName}, \code{IdentityNumber}, \code{PhoneNumber}, \code{Email}, \code{Address}).
+    \item \emph{Dữ liệu liên quan / Thay đổi trạng thái:} Đọc \code{data.customers} (\code{SingleLinkedList<Customer>}); không thay đổi trạng thái.
+\end{itemize}
+
+\textbf{B. Phân rã thuật toán và phân tích từng thủ tục:}
+\begin{enumerate}[nosep]
+    \item \emph{Duyệt danh sách khách hàng ($T_1$):} Gọi \code{data.customers.traverse(...)} đi qua chính xác $N$ nút của danh sách liên kết đơn.
+    \item \emph{So khớp hồ sơ bằng \code{CustomerMatches} ($T_2$ cho mỗi khách):} Ghép 6 trường văn bản thành một chuỗi \code{fields} độ dài $L_c$, chuyển chữ thường bằng \code{Lowercase} tốn \bigo{L_c + L_q}, rồi gọi \code{std::string::find} tốn \bigo{L_c \cdot L_q} trong trường hợp xấu nhất.
+\end{enumerate}
+
+\textbf{C. Tổng hợp độ phức tạp:}
+\begin{equation}
+    T(N, L_c, L_q) = \sum_{i=1}^{N} \bigo{L_c + L_q + L_c \cdot L_q} = \bigo{N \cdot L_c \cdot L_q}.
+\end{equation}
+Khi độ dài trường hồ sơ và từ khóa bị giới hạn hằng số ($L_c, L_q = \bigo{1}$), hàm đạt tuyến tính \bigo{N}.
+\end{algobox}
+
+\subsection{Kiểm tra phòng trống}
+
+\begin{algobox}[Hàm \code{void CheckRoomAvailability()} --- \code{src/BookingManagement.cpp}]
+\textbf{A. Mô tả chức năng:}
+\begin{itemize}[nosep]
+    \item \emph{Input:} Khoảng ngày \code{checkIn}, \code{checkOut} và sức chứa tối thiểu \code{minimumCapacity}.
+    \item \emph{Output:} In bảng các phòng khả dụng (tầng, số phòng, loại phòng, sức chứa, giá/đêm).
+    \item \emph{Dữ liệu liên quan / Thay đổi trạng thái:} Đọc \code{rooms}, \code{roomTypes}, \code{bookings}, \code{stays}; không thay đổi trạng thái.
+\end{itemize}
+
+\textbf{B. Phân rã thuật toán và phân tích từng thủ tục:}
+\begin{enumerate}[nosep]
+    \item \emph{Kiểm tra điều kiện đầu vào ($T_1$):} Đọc và kiểm tra định dạng ngày, \code{checkOut > checkIn}, sức chứa $\ge 0$ $\Rightarrow$ \bigo{1}.
+    \item \emph{Xác định tập phòng khả dụng bằng \code{AvailableRooms} ($T_2$):} Duyệt toàn bộ $R$ phòng qua \code{rooms.inorder}; với mỗi phòng kiểm tra loại phòng và giá (\bigo{T_r}), duyệt $B$ booking (\bigo{B}), duyệt $S$ stay kèm \code{StayReservedUntil} (\bigo{S\log B}), và \code{pushBack} khóa phòng vào \code{SingleLinkedList<RoomKey>} (tổng \bigo{R^2}) $\Rightarrow$ \bigo{R(T_r + B + S\log B + R)}.
+    \item \emph{Hiển thị danh sách phòng khả dụng bằng \code{DisplayAvailableRooms} ($T_3$):} Duyệt tối đa $R$ phần tử kết quả; mỗi phần tử gọi \code{FindRoom} (\bigo{\log R}) và \code{PriceForRoom} (\bigo{T_r}) $\Rightarrow$ \bigo{R(\log R + T_r)}.
+\end{enumerate}
+
+\textbf{C. Tổng hợp độ phức tạp:}
+\begin{multline}
+    T(R, T_r, B, S) = \bigo{1} + \bigo{R(T_r + B + S\log B + R)} \\
+    + \bigo{R(\log R + T_r)} = \bigo{R(T_r + B + S\log B + R)}.
+\end{multline}
+Do $\log R \le R$, số hạng \bigo{R\log R} được hấp thụ vào \bigo{R^2}.
+\end{algobox}
+
+\subsection{Tạo đặt phòng}
+
+\begin{algobox}[Hàm \code{void CreateBooking()} --- \code{src/BookingManagement.cpp}]
+\textbf{A. Mô tả chức năng:}
+\begin{itemize}[nosep]
+    \item \emph{Input:} Mã/CCCD khách hàng, \code{checkIn}, \code{checkOut}, số khách, lựa chọn phòng và xác nhận.
+    \item \emph{Output / Thay đổi trạng thái:} Chèn một đối tượng \code{Booking} mới ở trạng thái \code{Pending} vào \code{sharedData.bookings} (\code{AvlTree<Booking>}).
+\end{itemize}
+
+\textbf{B. Phân rã thuật toán và phân tích từng thủ tục:}
+\begin{enumerate}[nosep]
+    \item \emph{Xác thực khách hàng và thông tin đặt phòng ($T_1$):} Gọi \code{FindCustomer} duyệt \code{customers} tốn \bigo{N}; kiểm tra ngày và số khách tốn \bigo{1}.
+    \item \emph{Tìm, hiển thị và chọn phòng khả dụng ($T_2$):} Gọi \code{AvailableRooms} (\bigo{R(T_r + B + S\log B + R)}), \code{DisplayAvailableRooms} (\bigo{R(\log R + T_r)}), và \code{SelectAvailableRoom} kiểm tra lựa chọn bằng duyệt danh sách khả dụng (\bigo{R}).
+    \item \emph{Tính giá, sinh mã booking và hiển thị xác nhận ($T_3$):} Gọi \code{FindRoom} (\bigo{\log R}), \code{PriceForRoom} (\bigo{T_r}), \code{NewBookingID} (\bigo{B\log B} trường hợp xấu nhất) và \code{DisplayBooking} gọi \code{FindCustomer} (\bigo{N}).
+    \item \emph{Tái kiểm tra khả dụng và chèn booking ($T_4$):} Gọi lại \code{AvailableRooms} (\bigo{R(T_r + B + S\log B + R)}), \code{ContainsRoomKey} (\bigo{R}), rồi \code{sharedData.bookings.insert(booking)} trên \code{AvlTree<Booking>} tốn \bigo{\log B}.
+\end{enumerate}
+
+\textbf{C. Tổng hợp độ phức tạp:}
+\begin{equation}
+    T(N, R, T_r, B, S) = \bigo{N + B\log B + R(T_r + B + S\log B + R)}.
+\end{equation}
+\end{algobox}
+
+\subsection{Xử lý yêu cầu đặt phòng VIP ưu tiên cao nhất}
+
+\begin{algobox}[Hàm \code{void ProcessHighestPriorityRequest()} --- \code{src/VIPBookingQueue.cpp}]
+\textbf{A. Mô tả chức năng:}
+\begin{itemize}[nosep]
+    \item \emph{Input:} Dữ liệu dùng chung và xác nhận duyệt từ người vận hành.
+    \item \emph{Output / Thay đổi trạng thái:} Từ chối (\code{Rejected}) các yêu cầu VIP ưu tiên cao đã quá hạn hoặc có khách ngừng hoạt động; duyệt yêu cầu hợp lệ đầu tiên có phòng phù hợp bằng cách chèn \code{Booking} ở trạng thái \code{Confirmed} vào \code{data.bookings} và đổi trạng thái yêu cầu thành \code{Approved}.
+\end{itemize}
+
+\textbf{B. Phân rã thuật toán và phân tích từng thủ tục:}
+\begin{enumerate}[nosep]
+    \item \emph{Xây dựng hàng đợi ưu tiên bằng \code{BuildQueue(data)} ($T_1$):} Duyệt $V$ yêu cầu VIP, chèn $V_p \le V$ yêu cầu \code{Pending} vào \code{PriorityQueue<QueueEntry>} (AVL nội bộ) $\Rightarrow$ \bigo{V + V_p\log V_p}.
+    \item \emph{Vòng lặp lấy và kiểm tra yêu cầu theo thứ tự ưu tiên ($T_2$):} Chạy tối đa $V_p$ vòng. Trong mỗi vòng: \code{queue.top()} tốn \bigo{1}, \code{queue.pop()} tốn \bigo{\log V_p}, \code{FindRequest} tốn \bigo{V}, \code{FindCustomer} tốn \bigo{N}. Việc chọn phòng gồm hai nhánh: nếu có phòng mong muốn thì gọi \code{FindRoom} (\bigo{\log R}) + \code{Available} (\bigo{T_r + B + S\log B}); nếu chọn phòng bất kỳ thì duyệt \code{rooms.inorder} gọi \code{Available} trên tối đa $R$ phòng tốn \bigo{R(T_r + B + S\log B)}.
+    \item \emph{Tạo booking xác nhận khi tìm thấy phòng ($T_3$):} Chạy tối đa 1 lần (rồi \code{return}): gọi \code{PriceForRoom} (\bigo{T_r}), \code{NewBookingID} (\bigo{B\log B}), \code{bookings.contains} (\bigo{\log B}) và \code{bookings.insert} (\bigo{\log B}) $\Rightarrow$ \bigo{T_r + B\log B}.
+\end{enumerate}
+
+\textbf{C. Tổng hợp độ phức tạp:}
+\begin{multline}
+    T = \bigo{V + B\log B \\
+    + V_p\bigl(\log V_p + V + N + R(T_r + B + S\log B)\bigr)}.
+\end{multline}
+Nhờ cài đặt \code{PriorityQueue} bằng cây AVL trực tiếp, chi phí xây dựng hàng đợi $T_1$ chỉ là \bigo{V + V_p\log V_p}, không còn là điểm nghẽn chi phối hàm.
+\end{algobox}
+
+\subsection{Nhận phòng (Check-in)}
+
+\begin{algobox}[Hàm \code{void CheckIn()} --- \code{src/StayManagement.cpp}]
+\textbf{A. Mô tả chức năng:}
+\begin{itemize}[nosep]
+    \item \emph{Input:} Mã booking, số khách thực tế, mã/CCCD các khách đi cùng và xác nhận.
+    \item \emph{Output / Thay đổi trạng thái:} Tạo bản ghi \code{Stay} ở trạng thái \code{Active} chèn vào \code{data.stays}, cập nhật \code{booking->NumberOfGuests} và đổi \code{room->Status = RoomStatus::Occupied}.
+\end{itemize}
+
+\textbf{B. Phân rã thuật toán và phân tích từng thủ tục:}
+\begin{enumerate}[nosep]
+    \item \emph{Xác thực booking và tình trạng phòng ($T_1$):} \code{FindBooking} (\bigo{\log B}), \code{FindRoom} (\bigo{\log R}), kiểm tra chưa có stay hoạt động trên booking (\bigo{S}) và \code{HasActiveStayOnRoom} (\bigo{S}) $\Rightarrow$ \bigo{\log B + \log R + S}.
+    \item \emph{Sinh mã lưu trú và xác thực danh sách $g \le G$ khách ($T_2$):} \code{NewStayID} tốn \bigo{S^2} trong trường hợp xấu nhất. Với mỗi khách trong $g$ khách: \code{FindCustomer} tốn \bigo{N}, \code{HasGuest} tốn \bigo{g}, \code{GuestIDs.pushBack} tốn \bigo{g} $\Rightarrow$ \bigo{S^2 + G(N + G)}.
+    \item \emph{Hiển thị và ghi nhận lưu trú ($T_3$):} \code{PrintStay} gọi \code{FindBooking} (\bigo{\log B}) và tra cứu \code{FindCustomer} cho $g + 1$ khách (\bigo{G \cdot N}); tiếp theo \code{data.stays.pushBack} tốn \bigo{S} và cập nhật trạng thái phòng tốn \bigo{1}.
+\end{enumerate}
+
+\textbf{C. Tổng hợp độ phức tạp:}
+\begin{equation}
+    T(N, R, B, S, G) = \bigo{\log B + \log R + S^2 + G(N + G)}.
+\end{equation}
+\end{algobox}
+
+\subsection{Trả phòng (Check-out)}
+
+\begin{algobox}[Hàm \code{void CheckOut()} --- \code{src/StayManagement.cpp}]
+\textbf{A. Mô tả chức năng:}
+\begin{itemize}[nosep]
+    \item \emph{Input:} Mã lưu trú \code{id} và xác nhận lập hóa đơn (cùng xác nhận hoàn cọc dư nếu tiền cọc lớn hơn tiền phòng).
+    \item \emph{Output / Thay đổi trạng thái:} Thêm \code{Invoice} vào \code{data.invoices}, thêm tối đa 2 bản ghi \code{Payment} (khấu trừ cọc và hoàn cọc dư) vào \code{data.payments}, kết thúc \code{stay} và \code{booking} (\code{Completed}), giải phóng trạng thái phòng về \code{Available}.
+\end{itemize}
+
+\textbf{B. Phân rã thuật toán và phân tích từng thủ tục:}
+\begin{enumerate}[nosep]
+    \item \emph{Tra cứu và kiểm tra hợp lệ ($T_1$):} \code{FindStay} (\bigo{S}), \code{FindBooking} (\bigo{\log B}), \code{FindRoom} (\bigo{\log R}), \code{HasInvoiceForStay} (\bigo{I}) $\Rightarrow$ \bigo{\log B + \log R + S + I}.
+    \item \emph{Tính tiền phòng và sinh mã hóa đơn/thanh toán ($T_2$):} Tính số đêm (tối thiểu 1 đêm) và tiền phòng tốn \bigo{1}; \code{NewInvoiceID} tốn \bigo{I^2} xấu nhất; tối đa 2 lần gọi \code{NewPaymentID} tốn \bigo{P^2} xấu nhất.
+    \item \emph{Lưu chứng từ và cập nhật trạng thái ($T_3$):} \code{invoices.pushBack} (\bigo{I}), tối đa 2 lần \code{payments.pushBack} (\bigo{P}), cập nhật trường \code{stay}/\code{booking} (\bigo{1}) và \code{HasActiveStayOnRoom} (\bigo{S}).
+\end{enumerate}
+
+\textbf{C. Tổng hợp độ phức tạp:}
+\begin{equation}
+    T(R, B, S, I, P) = \bigo{\log B + \log R + S + I^2 + P^2}.
+\end{equation}
+\end{algobox}
+
+\subsection{Tạo hóa đơn}
+
+\begin{algobox}[Hàm \code{void CreateInvoice()} --- \code{src/InvoiceAndPayment.cpp}]
+\textbf{A. Mô tả chức năng:}
+\begin{itemize}[nosep]
+    \item \emph{Input:} Mã lượt lưu trú đã \code{Completed}, số tiền giảm giá, thuế/phụ thu và xác nhận.
+    \item \emph{Output / Thay đổi trạng thái:} Thêm bản ghi \code{Invoice} mới vào \code{data.invoices}.
+\end{itemize}
+
+\textbf{B. Phân rã thuật toán và phân tích từng thủ tục:}
+\begin{enumerate}[nosep]
+    \item \emph{Kiểm tra lượt lưu trú và tránh trùng hóa đơn ($T_1$):} \code{FindStay} (\bigo{S}), duyệt \code{data.invoices} kiểm tra tồn tại hóa đơn chưa hủy (\bigo{I}), \code{FindBooking} (\bigo{\log B}).
+    \item \emph{Sinh mã, tính tổng tiền và hiển thị xem trước ($T_2$):} \code{NewInvoiceID} (\bigo{I^2} xấu nhất), kiểm tra điều kiện giảm giá/thuế (\bigo{1}), \code{PrintInvoice} gọi \code{PaidAmount}/\code{InvoiceBalance}/\code{CalculateStatus} trên \code{payments} (\bigo{P}).
+    \item \emph{Ghi nhận hóa đơn ($T_3$):} \code{data.invoices.pushBack(invoice)} tốn \bigo{I}.
+\end{enumerate}
+
+\textbf{C. Tổng hợp độ phức tạp:}
+\begin{equation}
+    T(B, S, I, P) = \bigo{\log B + S + I^2 + P}.
+\end{equation}
+\end{algobox}
+
+\subsection{Ghi nhận thanh toán}
+
+\begin{algobox}[Hàm \code{void RecordPayment()} --- \code{src/InvoiceAndPayment.cpp}]
+\textbf{A. Mô tả chức năng:}
+\begin{itemize}[nosep]
+    \item \emph{Input:} Mã hóa đơn, số tiền thanh toán, phương thức, mã tham chiếu và xác nhận.
+    \item \emph{Output / Thay đổi trạng thái:} Chèn bản ghi \code{Payment} (\code{Charge}) vào \code{data.payments} và cập nhật \code{invoice->Status} (\code{PartiallyPaid} hoặc \code{Paid}).
+\end{itemize}
+
+\textbf{B. Phân rã thuật toán và phân tích từng thủ tục:}
+\begin{enumerate}[nosep]
+    \item \emph{Tra cứu hóa đơn và số dư còn nợ ($T_1$):} \code{FindInvoice} (\bigo{I}) và \code{InvoiceBalance} (\bigo{P}).
+    \item \emph{Sinh mã giao dịch và xác thực số tiền ($T_2$):} \code{NewPaymentID} tốn \bigo{P^2} trong trường hợp xấu nhất; kiểm tra $0 < \text{amount} \le \text{balance} + 0.005$ tốn \bigo{1}.
+    \item \emph{Lưu giao dịch và cập nhật trạng thái ($T_3$):} \code{data.payments.pushBack} (\bigo{P}), \code{RefreshInvoiceStatus} (\bigo{P}), tính lại số dư để in kết quả (\bigo{P}).
+\end{enumerate}
+
+\textbf{C. Tổng hợp độ phức tạp:}
+\begin{equation}
+    T(I, P) = \bigo{I + P^2}.
+\end{equation}
+\end{algobox}
+
+\section{Tổng hợp kết quả phân tích}
+
+Bảng~\ref{tab:menu-complexity} tóm tắt độ phức tạp trường hợp xấu nhất của 8 chức năng nghiệp vụ trọng tâm vừa phân tích.
+
+\input{tables/complexity_menu}
+
+Kết quả chỉ rõ hai điểm nghẽn mang tính hệ thống trong mã nguồn hiện hành: (i) các thao tác kiểm tra trùng lịch trên phòng phải quét toàn bộ \code{bookings} và \code{stays} vì chỉ mục hiện tại được tổ chức theo \code{Booking.ID} thay vì theo phòng và thời gian; (ii) các hàm sinh mã \code{New*ID} trên \code{SingleLinkedList} có cận trên bậc hai khi tất cả bản ghi sinh trong cùng một ngày. Ngược lại, tra cứu phòng theo $(\text{Floor}, \text{RoomNumber})$, tra cứu booking theo \code{ID} và quản lý hàng đợi ưu tiên VIP đều đạt độ phức tạp logarit nhờ hai cấu trúc cây AVL.
+
+\section{Giới hạn phân tích đối với Save/Load}
+
+Theo phạm vi đã quy định, chương này \textbf{không thực hiện phân tích độ phức tạp Big-O cho quá trình đọc/ghi tệp (\code{Storage::Load}, \code{Storage::Save})} cũng như các hàm phụ trợ tuần tự hóa và kiểm tra định dạng dòng trong \code{src/Storage.cpp}. Cơ chế hoạt động của tầng lưu trữ đã được mô tả tổng quan ở Chương~\ref{ch:intro}, và tính đúng đắn, toàn vẹn dữ liệu sau lưu/khôi phục được kiểm chứng trực tiếp bằng thực nghiệm trong Chương~\ref{ch:testing}.

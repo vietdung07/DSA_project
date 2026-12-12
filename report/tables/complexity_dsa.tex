@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\centering
+\caption{Tổng hợp độ phức tạp thời gian trường hợp xấu nhất của các cấu trúc dữ liệu tự cài đặt ($n$: số phần tử hiện có)}
+\label{tab:dsa-complexity}
+\fontsize{10}{12.5}\selectfont
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{3.25cm} C{1.65cm} C{1.65cm} C{1.35cm} C{1.75cm} L}
+\toprule
+\normalfont\bfseries Cấu trúc & \bfseries Thêm & \bfseries Xóa & \bfseries Tìm kiếm & \bfseries Truy cập / Duyệt & \bfseries Ghi chú cài đặt \\
+\midrule
+SingleLinkedList<T> & \bigo{1} đầu; \bigo{n} cuối & \bigo{1} đầu; \bigo{n} cuối & \bigo{n} & \bigo{1} đầu; \bigo{n} \code{at}/\code{trav} & Chỉ có \code{head}, không có \code{tail} \\
+\addlinespace[3pt]
+AvlTree<T> & \bigo{\log n} & \bigo{\log n} & \bigo{\log n} & \bigo{n} duyệt cây & Tự cân bằng $|bf|\le 1$; dùng cho \code{Room}, \code{Booking} \\
+\addlinespace[3pt]
+PriorityQueue<T,C> & \bigo{\log n} & \bigo{\log n} (\code{pop}) & --- & \bigo{1} \code{top}; \bigo{n} \code{print} & AVL nội bộ trực tiếp + con trỏ \code{topNode} \\
+\bottomrule
+\end{tabularx}
+\end{table}
