@@ -3,16 +3,16 @@
 
 \section{Giới thiệu bài toán}
 
-Trong hoạt động vận hành của một khách sạn một cơ sở (single-property hotel), khối lượng thông tin phát sinh hàng ngày xoay quanh tương tác trực tiếp giữa khách hàng và khách sạn: tiếp nhận hồ sơ khách, quản lý danh mục loại phòng và từng phòng vật lý theo tầng, kiểm tra lịch trống, tạo và xác nhận đặt phòng, tiếp nhận yêu cầu đặt phòng VIP theo thứ tự ưu tiên, làm thủ tục nhận phòng (check-in), gia hạn hoặc chuyển phòng trong thời gian lưu trú, trả phòng (check-out), lập hóa đơn và ghi nhận các giao dịch thanh toán hoặc hoàn tiền.
+Trong hoạt động vận hành của một khách sạn một cơ sở, khối lượng thông tin phát sinh hàng ngày xoay quanh tương tác trực tiếp giữa khách hàng và khách sạn: tiếp nhận hồ sơ khách, quản lý danh mục loại phòng và từng phòng vật lý theo tầng, kiểm tra lịch trống, tạo và xác nhận đặt phòng, tiếp nhận yêu cầu đặt phòng VIP theo thứ tự ưu tiên, làm thủ tục nhận phòng, gia hạn hoặc chuyển phòng trong thời gian lưu trú, trả phòng, lập hóa đơn và ghi nhận các giao dịch thanh toán hoặc hoàn tiền.
 
 Nếu quản lý thủ công hoặc lưu trữ rời rạc bằng danh sách phẳng thiếu cấu trúc, hệ thống dễ gặp ba nhóm vấn đề kỹ thuật cốt lõi:
 \begin{enumerate}
-    \item \textbf{Toàn vẹn ràng buộc và chống xung đột dữ liệu:} Không được phép tồn tại hai phòng trùng định danh $(\text{Tầng}, \text{Số phòng})$, hai khách hàng trùng số định danh CCCD/Hộ chiếu, hay hai đơn đặt phòng trùng khoảng ngày lưu trú $[\text{CheckIn}, \text{CheckOut})$ trên cùng một phòng.
+    \item \textbf{Toàn vẹn ràng buộc và chống xung đột dữ liệu:} Không được phép tồn tại hai phòng trùng định danh $(\text{Tầng}, \text{Số phòng})$, hai khách hàng trùng số định danh CCCD/Hộ chiếu, hay hai đơn đặt phòng trùng khoảng ngày lưu trú trên cùng một phòng.
     \item \textbf{Hiệu năng tra cứu và xử lý theo ngữ cảnh:} Các thao tác tra cứu phòng theo $(\text{Tầng}, \text{Số phòng})$, tra cứu đơn đặt phòng theo mã \code{Booking.ID}, hoặc lấy ra yêu cầu VIP có mức ưu tiên cao nhất diễn ra lặp đi lặp lại trong quá trình vận hành; việc lựa chọn sai cấu trúc dữ liệu sẽ đẩy độ phức tạp lên bậc hai hoặc cao hơn khi dữ liệu mở rộng.
     \item \textbf{Duy trì dữ liệu bền vững:} Trạng thái khách sạn cần được khôi phục nguyên vẹn giữa các phiên làm việc mà không mất liên kết khóa ngoại giữa khách hàng, phòng, đặt phòng, lượt lưu trú, hóa đơn và thanh toán.
 \end{enumerate}
 
-Mục tiêu của đồ án là xây dựng \textbf{Hệ thống Quản lý Khách sạn một cơ sở bằng C++} (\code{DSA\_project}), trong đó toàn bộ các cấu trúc dữ liệu lõi đều được nhóm tự thiết kế và cài đặt bằng C++17 Template thay vì thay thế bằng các container cài đặt sẵn của thư viện chuẩn (STL), đồng thời chứng minh được sự phù hợp giữa cấu trúc dữ liệu, phân tích độ phức tạp thuật toán và kết quả kiểm thử thực tế.
+Mục tiêu của nhóm là xây dựng \textbf{Hệ thống Quản lý Khách sạn một cơ sở bằng C++}, trong đó toàn bộ các cấu trúc dữ liệu lõi đều được nhóm tự thiết kế và cài đặt bằng C++17 Template thay vì thay thế bằng các container cài đặt sẵn của thư viện chuẩn, đồng thời chứng minh được sự phù hợp giữa cấu trúc dữ liệu, phân tích độ phức tạp thuật toán và kết quả kiểm thử thực tế.
 
 \section{Phạm vi và yêu cầu hệ thống}
 
@@ -50,7 +50,7 @@ Hệ thống sử dụng giao diện dòng lệnh console được điều phố
 
 \subsection{Ngôn ngữ và phương pháp lập trình}
 
-Dự án được biên dịch theo chuẩn \textbf{C++17} (\code{CMAKE\_CXX\_STANDARD 17}, tắt phần mở rộng riêng \code{CMAKE\_CXX\_EXTENSIONS OFF}) với bộ cờ cảnh báo nghiêm ngặt \code{-Wall -Wextra -Wpedantic} trên GCC/Clang (hoặc \code{/W4} trên MSVC) \cite{iso-cpp17}. Nhóm áp dụng lập trình hướng đối tượng (đóng gói trạng thái, quản lý vòng đời theo quy tắc RAII/Rule of Five) kết hợp \textbf{C++ Template} để xây dựng các cấu trúc dữ liệu tổng quát trong không gian tên \code{structure} \cite{stroustrup2013}. Toàn bộ mã nguồn nghiệp vụ được phân tách rõ thành cặp tệp tiêu đề \code{include/function/*.hpp} và tệp cài đặt \code{src/*.cpp}, chia sẻ chung một đối tượng trạng thái duy nhất thông qua hàm \code{hotel::data::GetSharedData()}.
+Dự án được biên dịch theo chuẩn \textbf{C++17} (\code{CMAKE\_CXX\_STANDARD 17}, tắt phần mở rộng riêng \code{CMAKE\_CXX\_EXTENSIONS OFF}) với bộ cờ cảnh báo nghiêm ngặt \code{-Wall -Wextra -Wpedantic} trên GCC/Clangc. Nhóm áp dụng lập trình hướng đối tượng kết hợp \textbf{C++ Template} để xây dựng các cấu trúc dữ liệu tổng quát trong không gian tên \code{structure}. Toàn bộ mã nguồn nghiệp vụ được phân tách rõ thành cặp tệp tiêu đề \code{include/function/*.hpp} và tệp cài đặt \code{src/*.cpp}, chia sẻ chung một đối tượng trạng thái duy nhất thông qua hàm \code{hotel::data::GetSharedData()}.
 
 \subsection{Cơ chế lưu trữ dữ liệu bền vững}
 
