@@ -2,6 +2,7 @@
 void AddCustomer();
 void UpdateCustomer();
 void DeactivateCustomer();
+void ReactivateCustomer();
 void SearchCustomer();
 void DisplayCustomerList();
 void ViewCustomerDetails();

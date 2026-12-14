@@ -425,6 +425,23 @@ int main()
     std::cout << "[TEST 3E-4] DeactivateCustomer when Confirmed booking has CheckOutDate == Today: "
               << (cC && !cC->Active ? "ALLOWED [BUG!]" : "BLOCKED (PASS)") << "\n";
 
+    Customer reactivationProbe;
+    reactivationProbe.ID = "C-REACTIVATE-0001";
+    reactivationProbe.IdentityNumber = "ID-REACTIVATE-0001";
+    reactivationProbe.Active = false;
+    shared.customers.pushBack(reactivationProbe);
+    std::string reactivationOutput = RunWithInput(reactivationProbe.ID + "\ny\n", ReactivateCustomer);
+    const Customer *reactivatedCustomer = nullptr;
+    shared.customers.traverse([&](const Customer &customer)
+    {
+        if (customer.ID == reactivationProbe.ID)
+            reactivatedCustomer = &customer;
+    });
+    assert(reactivatedCustomer && reactivatedCustomer->Active);
+    assert(reactivationOutput.find("Da kich hoat lai khach hang") != std::string::npos);
+    std::cout << "[TEST 3E-5] Reactivate inactive customer: "
+              << (reactivatedCustomer && reactivatedCustomer->Active ? "PASS" : "FAIL") << "\n";
+
     // 3F. Zero-total invoice (Discount == RoomCharge) stuck in Unpaid
     Stay stZero;
     stZero.ID = "ST-ZERO-0001";

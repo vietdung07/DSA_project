@@ -1,0 +1,17 @@
+PPTX File: D:\project\report\presentation\main.pptx
+File Size: 2,427,405 bytes
+Slide Dimensions: 10.00 x 7.50 in
+Total Slides: 22 (Limit <= 30) -> PASS
+Slide Masters: 1 | Slide Layouts: 9
+Editable Native Tables: 9
+Editable Native Charts: 3
+Embedded Pictures (logos): 1
+Empty Slides: [] -> PASS
+Slides Missing Speaker Notes: [] -> PASS
+Out-of-Scope / Forbidden Term Hits: [] -> PASS
+Template Layout Reuse Breakdown:
+  - 1_Content with Caption: 1 slide(s)
+  - 1_Title Only: 2 slide(s)
+  - 1_Title and Content: 1 slide(s)
+  - 2_Blank: 8 slide(s)
+  - 2_Comparison: 10 slide(s)

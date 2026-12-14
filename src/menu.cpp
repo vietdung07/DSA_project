@@ -191,6 +191,7 @@ void CustomerManagementMenu()
             "7. Xem lich su giao dich khach hang",
             "8. Xem lich su dat phong",
             "9. Xem lich su luu tru",
+            "10. Kich hoat lai khach hang",
             "0. Quay lai"};
         DisplayMenu("QUAN LY KHACH HANG", options, sizeof(options) / sizeof(options[0]));
 
@@ -234,6 +235,10 @@ void CustomerManagementMenu()
             ViewCustomerStayHistory();
             break;
 
+        case 10:
+            ReactivateCustomer();
+            break;
+
         case 0:
             return;
 
@@ -242,7 +247,8 @@ void CustomerManagementMenu()
         }
         if (choice != 0)
             FinishMenuAction(choice != -1 &&
-                             (choice == 1 || choice == 2 || choice == 3 || choice == 6));
+                             (choice == 1 || choice == 2 || choice == 3 || choice == 6 ||
+                              choice == 10));
     } while (true);
 }
 

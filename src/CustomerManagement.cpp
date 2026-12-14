@@ -291,6 +291,32 @@ void DeactivateCustomer()
     std::cout << "Da ngung hoat dong khach hang; lich su duoc giu lai.\n";
 }
 
+void ReactivateCustomer()
+{
+    SharedData &data = hotel::data::GetSharedData();
+    std::string identifier;
+    if (!hotel::management::ReadText("Nhap ma khach hoac CCCD/ho chieu: ", identifier))
+        return;
+    Customer *customer = FindCustomer(data, identifier);
+    if (!customer)
+    {
+        std::cout << "Khong tim thay khach hang.\n";
+        return;
+    }
+    if (customer->Active)
+    {
+        std::cout << "Khach hang dang hoat dong.\n";
+        return;
+    }
+
+    PrintCustomer(*customer);
+    bool confirmed = false;
+    if (!hotel::management::ReadConfirmation("Kich hoat lai khach hang?", confirmed) || !confirmed)
+        return;
+    customer->Active = true;
+    std::cout << "Da kich hoat lai khach hang.\n";
+}
+
 void SearchCustomer()
 {
     const SharedData &data = hotel::data::GetSharedData();
